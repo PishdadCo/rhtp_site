@@ -1,0 +1,142 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6" dir="rtl">
+
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <a href="{% url 'finance:invoice_list' %}" class="text-sm text-amber-700 hover:underline">← فهرست فاکتورها</a>
+            <h1 class="mt-3 text-2xl font-bold text-slate-800">فاکتور {{ invoice.invoice_number|default:"پیش‌نویس" }}</h1>
+            <p class="mt-1 text-sm text-slate-500">{{ invoice.get_invoice_type_display }} · {{ invoice.counterparty_name|default:invoice.counterparty }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            {% if can_edit %}
+            <a href="{% url 'finance:invoice_update' invoice.pk %}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm">ویرایش</a>
+            {% endif %}
+            {% if can_issue %}
+            <form method="post" action="{% url 'finance:invoice_issue' invoice.pk %}">
+                {% csrf_token %}
+                <button class="rounded-lg bg-amber-600 px-4 py-2 text-sm text-white" type="submit">صدور فاکتور</button>
+            </form>
+            {% endif %}
+            {% if can_delete %}
+            <form method="post" action="{% url 'finance:invoice_delete' invoice.pk %}" onsubmit="return confirm('پیش‌نویس فاکتور باطل شود؟ سوابق آن حفظ خواهد شد.');">
+                {% csrf_token %}
+                <button class="rounded-lg border border-red-200 px-4 py-2 text-sm text-red-600" type="submit">ابطال پیش‌نویس</button>
+            </form>
+            {% elif can_void %}
+            <form method="post" action="{% url 'finance:invoice_void' invoice.pk %}" onsubmit="return confirm('فاکتور باطل شود؟');">
+                {% csrf_token %}
+                <button class="rounded-lg border border-red-200 px-4 py-2 text-sm text-red-600" type="submit">ابطال فاکتور</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <p class="text-sm text-slate-500">وضعیت</p>
+            <p class="mt-2 font-semibold text-slate-800">{{ invoice.get_status_display }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <p class="text-sm text-slate-500">تاریخ صدور</p>
+            <p class="mt-2 font-semibold text-slate-800">{{ invoice.issue_date|jalali_date:"Y/m/d"|default:"—" }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <p class="text-sm text-slate-500">تاریخ سررسید</p>
+            <p class="mt-2 font-semibold text-slate-800">{{ invoice.due_date|jalali_date:"Y/m/d"|default:"—" }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <p class="text-sm text-slate-500">مبلغ نهایی</p>
+            <p class="mt-2 text-xl font-bold text-amber-700">{{ invoice.total_amount|floatformat:0 }}</p>
+        </div>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="mb-4 font-semibold text-slate-800">اطلاعات طرفین</h2>
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div>
+                <p class="mb-2 text-xs text-slate-500">طرف حساب</p>
+                <p class="font-medium text-slate-800">{{ invoice.counterparty_name|default:invoice.counterparty }}</p>
+                <p class="mt-1 text-sm text-slate-500">شناسه ملی: {{ invoice.counterparty_national_id|default:"—" }}</p>
+                <p class="text-sm text-slate-500">کد اقتصادی: {{ invoice.counterparty_economic_code|default:"—" }}</p>
+                <p class="text-sm text-slate-500">نشانی: {{ invoice.counterparty_address|default:"—" }}</p>
+            </div>
+            <div>
+                <p class="mb-2 text-xs text-slate-500">صادرکننده / فروشنده</p>
+                <p class="font-medium text-slate-800">{{ invoice.seller_name|default:"—" }}</p>
+                <p class="mt-1 text-sm text-slate-500">شناسه ملی: {{ invoice.seller_national_id|default:"—" }}</p>
+                <p class="text-sm text-slate-500">کد اقتصادی: {{ invoice.seller_economic_code|default:"—" }}</p>
+                <p class="text-sm text-slate-500">نشانی: {{ invoice.seller_address|default:"—" }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="border-b border-slate-100 p-5">
+            <h2 class="font-semibold text-slate-800">اقلام فاکتور</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="p-3 text-right">شرح</th>
+                        <th class="p-3 text-right">تعداد</th>
+                        <th class="p-3 text-right">واحد</th>
+                        <th class="p-3 text-right">قیمت واحد</th>
+                        <th class="p-3 text-right">تخفیف</th>
+                        <th class="p-3 text-right">مالیات</th>
+                        <th class="p-3 text-right">مبلغ ردیف</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for line in invoice.lines.all %}
+                    <tr>
+                        <td class="p-3">{{ line.description }}</td>
+                        <td class="p-3">{{ line.quantity }}</td>
+                        <td class="p-3">{{ line.unit|default:"—" }}</td>
+                        <td class="p-3">{{ line.unit_price|floatformat:0 }}</td>
+                        <td class="p-3">{{ line.discount_amount|floatformat:0 }}</td>
+                        <td class="p-3">{{ line.tax_rate }}٪</td>
+                        <td class="p-3 font-medium">{{ line.line_total|floatformat:0 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="p-5 text-center text-slate-400">ردیفی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="space-y-2 border-t border-slate-100 bg-slate-50 p-5 text-sm">
+            <div class="flex justify-between"><span>جمع قبل از تخفیف و مالیات</span><span>{{ invoice.subtotal|floatformat:0 }}</span></div>
+            <div class="flex justify-between"><span>تخفیف</span><span>{{ invoice.discount_total|floatformat:0 }}</span></div>
+            <div class="flex justify-between"><span>مالیات</span><span>{{ invoice.tax_total|floatformat:0 }}</span></div>
+            <div class="flex justify-between border-t border-slate-200 pt-3 text-base font-bold"><span>مبلغ نهایی</span><span>{{ invoice.total_amount|floatformat:0 }} {{ invoice.currency }}</span></div>
+        </div>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="mb-4 font-semibold text-slate-800">وضعیت تسویه</h2>
+        {% if can_view_payments %}
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div><p class="text-sm text-slate-500">مبلغ پرداخت‌شده</p><p class="mt-1 font-semibold">{{ payment_summary.paid_amount|default:0|floatformat:0 }}</p></div>
+            <div><p class="text-sm text-slate-500">مانده قابل پرداخت</p><p class="mt-1 font-semibold">{{ payment_summary.remaining_amount|default:invoice.total_amount|floatformat:0 }}</p></div>
+            <div><p class="text-sm text-slate-500">تعداد تخصیص‌ها</p><p class="mt-1 font-semibold">{{ payment_summary.allocation_count|default:0 }}</p></div>
+        </div>
+        {% else %}<p class="text-sm text-slate-500">برای مشاهده وضعیت تسویه، مجوز مشاهده پرداخت‌ها لازم است.</p>{% endif %}
+        <div class="mt-4 flex flex-wrap gap-2">
+            {% if can_add_payment %}<a href="{% url 'finance:payment_create' %}?invoice={{ invoice.pk }}" class="inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700">ثبت دریافت / پرداخت برای این فاکتور</a>{% endif %}
+            {% if can_allocate %}<a href="{% url 'finance:allocation_create' %}?invoice={{ invoice.pk }}" class="inline-block rounded-lg bg-amber-600 px-4 py-2 text-sm text-white hover:bg-amber-700">تخصیص پرداخت ثبت‌شده</a>{% endif %}
+        </div>
+    </section>
+
+    {% if invoice.payment_terms or invoice.description %}
+    <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="mb-3 font-semibold text-slate-800">توضیحات</h2>
+        {% if invoice.payment_terms %}<p class="mb-2 text-sm"><strong>شرایط پرداخت:</strong> {{ invoice.payment_terms }}</p>{% endif %}
+        {% if invoice.description %}<p class="whitespace-pre-line text-sm text-slate-600">{{ invoice.description }}</p>{% endif %}
+    </section>
+    {% endif %}
+
+</div>
+{% endblock %}

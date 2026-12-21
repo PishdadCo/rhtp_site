@@ -1,0 +1,55 @@
+
+{% extends "base.html" %}
+{% block title %}تسک‌های پروژه{% endblock %}
+{% block content %}
+<div class="space-y-5" dir="rtl">
+    <div class="flex justify-between items-center">
+        <div>
+            <a class="text-sm text-blue-600" href="{% url 'projects:project_detail' project.pk %}">{{ project.title }}</a>
+            <h1 class="text-2xl font-bold mt-1">تسک‌ها</h1>
+        </div>
+        {% if can_add_task %}<a href="{% url 'projects:task_create' project.pk %}" class="bg-blue-600 text-white rounded-xl px-4 py-2">وظیفه جدید</a>{% endif %}
+    </div>
+
+    <form method="get" class="bg-white border rounded-xl p-4 flex flex-wrap gap-3">
+        <select name="status" class="border rounded-lg p-2">
+            <option value="">همه وضعیت‌ها</option>
+            {% for value,label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <select name="priority" class="border rounded-lg p-2">
+            <option value="">همه اولویت‌ها</option>
+            {% for value,label in priority_choices %}<option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <select name="board" class="border rounded-lg p-2">
+            <option value="">همه بردها</option>
+            {% for board in boards %}<option value="{{ board.pk }}" {% if selected_board == board.pk|stringformat:"s" %}selected{% endif %}>{{ board.title }}</option>{% endfor %}
+        </select>
+        <select name="assignee" class="border rounded-lg p-2">
+            <option value="">همه مسئولان</option>
+            {% for person in assignees %}<option value="{{ person.pk }}" {% if selected_assignee == person.pk|stringformat:"s" %}selected{% endif %}>{{ person.get_full_name|default:person.email }}</option>{% endfor %}
+        </select>
+        <input name="q" value="{{ search }}" placeholder="جست‌وجوی وظیفه" class="rounded-lg border p-2">
+        <button class="bg-slate-800 text-white rounded-lg px-4">فیلتر</button>
+    </form>
+
+    <div class="bg-white border rounded-xl overflow-x-auto">
+        <table class="w-full text-sm text-right">
+            <thead class="bg-slate-50"><tr><th class="p-3">عنوان</th><th>برد</th><th>ستون</th><th>وضعیت</th><th>اولویت</th><th>مهلت</th></tr></thead>
+            <tbody>
+            {% for task in tasks %}
+            <tr class="border-t">
+                <td class="p-3"><a class="text-blue-600" href="{% url 'projects:task_detail' task.pk %}">{{ task.title }}</a></td>
+                <td>{{ task.board|default:"—" }}</td>
+                <td>{{ task.column|default:"—" }}</td>
+                <td>{{ task.get_status_display }}</td>
+                <td>{{ task.get_priority_display }}</td>
+                <td>{{ task.due_date|jalali_date:"Y/m/d"|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="p-5 text-center text-slate-500">تسکی وجود ندارد.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

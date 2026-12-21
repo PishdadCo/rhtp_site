@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}استعلام‌های پرونده مالیاتی{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-5">
+  <div class="flex flex-wrap justify-between items-center gap-3">
+    <div><h1 class="text-2xl font-bold">ابزارهای اتصال به سامانه مؤدیان</h1><p class="text-slate-500 mt-1">{{ profile.title }} — شناسه حافظه {{ profile.fiscal_id }} — محیط {{ profile.get_environment_display }}</p></div>
+    <a class="border rounded-xl px-4 py-2" href="{% url 'tax:profile_list' %}">بازگشت</a>
+  </div>
+  <div class="rounded-xl border bg-amber-50 border-amber-200 text-amber-900 p-4 text-sm">این ابزارها فقط استعلام می‌گیرند و اطلاعات پرونده یا فاکتورها را تغییر نمی‌دهند. پاسخ سامانه را قبل از هرگونه اقدام بررسی کنید.</div>
+  {% if not can_run_queries %}<div class="rounded-xl border bg-slate-50 p-4 text-sm text-slate-600">دسترسی این حساب فقط مشاهده است؛ برای اجرای استعلام‌ها به مجوز ویرایش پرونده نیاز دارید.</div>{% endif %}
+  {% if can_run_queries %}<div class="grid md:grid-cols-2 gap-3">
+    {% for code,label,desc in actions %}{% endfor %}
+    <form method="post" class="border rounded-xl p-4 space-y-3">{% csrf_token %}<input type="hidden" name="action" value="server"><h2 class="font-bold">اطلاعات سرور</h2><p class="text-sm text-slate-500">دریافت اطلاعات و کلید عمومی سرور مؤدیان.</p><button class="rounded-lg bg-amber-500 text-white px-4 py-2">استعلام سرور</button></form>
+    <form method="post" class="border rounded-xl p-4 space-y-3">{% csrf_token %}<input type="hidden" name="action" value="fiscal"><h2 class="font-bold">اطلاعات حافظه مالیاتی</h2><p class="text-sm text-slate-500">بررسی وضعیت شناسه حافظه متصل به کلید خصوصی.</p><button class="rounded-lg bg-amber-500 text-white px-4 py-2">استعلام حافظه</button></form>
+    <form method="post" class="border rounded-xl p-4 space-y-3">{% csrf_token %}<input type="hidden" name="action" value="economic"><h2 class="font-bold">اطلاعات شناسه اقتصادی</h2><p class="text-sm text-slate-500">دریافت اطلاعات شناسه اقتصادی ثبت‌شده در پرونده.</p><button class="rounded-lg bg-amber-500 text-white px-4 py-2">استعلام شناسه اقتصادی</button></form>
+    <form method="post" class="border rounded-xl p-4 space-y-3">{% csrf_token %}<input type="hidden" name="action" value="service_stuff"><h2 class="font-bold">فهرست کالا و خدمات</h2><p class="text-sm text-slate-500">دریافت صفحه اول فهرست شناسه‌های کالا و خدمات از سامانه.</p><button class="rounded-lg bg-amber-500 text-white px-4 py-2">دریافت فهرست</button></form>
+  </div>{% endif %}
+  {% if response %}<section class="border rounded-2xl p-4 space-y-2"><h2 class="font-bold">پاسخ سامانه{% if selected_action %} — {{ selected_action }}{% endif %}</h2><pre class="overflow-auto rounded-xl bg-slate-950 text-green-200 p-4 text-xs leading-6" dir="ltr">{{ response|pprint }}</pre></section>{% endif %}
+</div>
+{% endblock %}

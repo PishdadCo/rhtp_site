@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}شناسه کالا و خدمات{% endblock %}
+{% block content %}
+<div class="space-y-5">
+  <div class="flex flex-wrap justify-between items-center gap-3">
+    <div><h1 class="text-2xl font-bold">شناسه کالا و خدمات</h1><p class="mt-1 text-sm text-slate-500">جست‌وجو در شناسه‌های ثبت‌شده و نرخ‌های مالیاتی</p></div>
+    {% if can_add_product %}<a href="{% url 'tax:product_create' %}" class="bg-amber-600 text-white rounded-xl px-4 py-2">افزودن شناسه</a>{% endif %}
+  </div>
+  <form method="get" class="flex flex-wrap gap-2">
+    <input name="q" value="{{ query }}" placeholder="جست‌وجو بر اساس کد یا عنوان شناسه" class="border rounded-xl px-4 py-2 min-w-0 flex-1">
+    <button class="rounded-xl bg-slate-800 text-white px-5 py-2">جست‌وجو</button>
+    {% if query %}<a href="{% url 'tax:product_list' %}" class="border rounded-xl px-4 py-2">پاک‌کردن</a>{% endif %}
+  </form>
+  <div class="bg-white border rounded-xl overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50"><tr><th class="p-3 text-right">شناسه</th><th class="p-3 text-right">عنوان</th><th class="p-3 text-right">نرخ ارزش افزوده</th><th class="p-3 text-right">منبع</th><th class="p-3"></th></tr></thead>
+      <tbody>
+      {% for p in products %}
+        <tr class="border-t">
+          <td class="p-3 font-mono" dir="ltr">{{ p.product_code }}</td>
+          <td class="p-3">{{ p.title }}</td>
+          <td class="p-3">{{ p.vat_rate }}٪</td>
+          <td class="p-3">{% if p.source == 'moadian_api' %}<span class="text-green-700">دریافت‌شده از API مؤدیان</span>{% else %}ثبت دستی{% endif %}</td>
+          <td class="p-3 text-left">{% if p.can_change %}<a class="text-amber-700" href="{% url 'tax:product_update' p.pk %}">ویرایش</a>{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="p-6 text-center text-slate-500">شناسه‌ای با این مشخصات پیدا نشد.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="flex justify-between items-center text-sm">
+    <span class="text-slate-500">صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }} — {{ page_obj.paginator.count }} رکورد</span>
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}<a class="border rounded-lg px-3 py-2" href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">قبلی</a>{% endif %}
+      {% if page_obj.has_next %}<a class="border rounded-lg px-3 py-2" href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">بعدی</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+  <p class="text-xs leading-6 text-slate-500">نکته: پاسخ API فهرست ممکن است فقط کد شناسه و نرخ مالیاتی را شامل شود و عنوان توصیفی یا واحد اندازه‌گیری را برنگرداند. در این حالت اطلاعات دستی قبلی حفظ می‌شود و عنوان پیش‌فرض صرفاً برای شناسایی رکورد است؛ برای انتخاب خدمت آموزشی باید عنوان رسمی کد نیز از مرجع معتبر تطبیق داده شود.</p>
+</div>
+{% endblock %}

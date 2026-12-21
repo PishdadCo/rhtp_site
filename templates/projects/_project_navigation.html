@@ -1,0 +1,14 @@
+<nav class="rounded-2xl border border-slate-200 bg-white p-3" aria-label="بخش‌های پرونده پروژه">
+  <div class="mb-2 px-1 text-xs font-bold text-slate-500">پرونده پروژه</div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'projects:project_detail' project.pk %}" class="rounded-xl bg-amber-100 px-3 py-2 text-sm font-bold text-slate-900">نمای کلی</a>
+    <a href="{% if request.resolver_match.url_name == 'project_kanban' %}{% url 'projects:project_detail' project.pk %}#project-milestones{% else %}#project-milestones{% endif %}" class="rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">مراحل و نقاط عطف</a>
+    <a href="{% if request.resolver_match.url_name == 'project_kanban' %}{% url 'projects:project_detail' project.pk %}#project-tasks{% else %}#project-tasks{% endif %}" class="rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">وظایف</a>
+    <a href="{% if request.resolver_match.url_name == 'project_kanban' %}{% url 'projects:project_detail' project.pk %}#project-team{% else %}#project-team{% endif %}" class="rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">تیم پروژه</a>
+    <a href="{% if request.resolver_match.url_name == 'project_kanban' %}{% url 'projects:project_detail' project.pk %}#project-commercial{% else %}#project-commercial{% endif %}" class="rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">قرارداد، اسناد و فاکتورها</a>
+    <a href="{% if request.resolver_match.url_name == 'project_kanban' %}{% url 'projects:project_detail' project.pk %}#project-activity{% else %}#project-activity{% endif %}" class="rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">تاریخچه</a>
+    <a href="{% url 'projects:project_kanban' project.pk %}" class="rounded-xl border border-amber-300 px-3 py-2 text-sm font-semibold text-slate-800">برد کانبان</a>
+    <a href="{% url 'projects:project_closure' project.pk %}" class="rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700">تحویل و خاتمه</a>
+  </div>
+  <p class="mt-2 px-1 text-xs leading-5 text-slate-500">مراحل، بخش‌بندی کار هستند؛ وظایف کارهای اجرایی قابل واگذاری‌اند؛ کانبان فقط نمای جابه‌جایی وظایف است؛ تحویل و خاتمه چک‌لیست پایانی پروژه است.</p>
+</nav>

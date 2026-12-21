@@ -1,0 +1,74 @@
+{% load static %}
+<aside id="sidebar" class="sidebar fixed inset-y-0 right-0 z-50 flex w-64 translate-x-full flex-col bg-[#292929] text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="flex h-24 shrink-0 items-center justify-center border-b border-white/10 px-5">
+        <img src="{% static 'img/rhtp-logo.webp' %}" alt="راهکارهای هوشمند تجاری پیشداد" class="sidebar-logo">
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5 text-sm" aria-label="منوی اصلی">
+        <div class="mb-3 px-3 text-[11px] font-bold text-white/40">میز کار</div>
+        <a href="{% url 'dashboard' %}" class="sidebar-link {% if request.path == '/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="layout-dashboard"></i></span><span>داشبورد اصلی</span>
+        </a>
+
+        <div class="mb-3 mt-7 px-3 text-[11px] font-bold text-white/40">مدیریت کسب‌وکار</div>
+        <a href="{% url 'hr:dashboard' %}" class="sidebar-link {% if request.path|slice:':4' == '/hr/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="users"></i></span><span>منابع انسانی</span>
+        </a>
+        <a href="{% url 'crm:dashboard' %}" class="sidebar-link {% if request.path|slice:':5' == '/crm/' or request.path|slice:':9' == '/parties/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="handshake"></i></span><span>CRM</span>
+        </a>
+        <a href="{% url 'projects:dashboard' %}" class="sidebar-link {% if request.path|slice:':10' == '/projects/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="kanban-square"></i></span><span>پروژه‌ها</span>
+        </a>
+        <a href="{% url 'finance:dashboard' %}" class="sidebar-link {% if request.path|slice:':9' == '/finance/' or request.path|slice:':5' == '/tax/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="wallet"></i></span><span>امور مالی</span>
+        </a>
+        <a href="{% url 'documents:dashboard' %}" class="sidebar-link {% if request.path|slice:':11' == '/documents/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="files"></i></span><span>اسناد</span>
+        </a>
+
+        <div class="mb-3 mt-7 px-3 text-[11px] font-bold text-white/40">مدیریت سامانه</div>
+        {% if perms.access.view_role or request.user.is_superuser %}
+        <a href="{% url 'access:role_list' %}" class="sidebar-link {% if request.path|slice:':8' == '/access/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="shield-check"></i></span><span>مدیریت نقش‌ها و دسترسی‌ها</span>
+        </a>
+        {% elif perms.access.view_userrole %}
+        <a href="{% url 'access:userrole_list' %}" class="sidebar-link {% if request.path|slice:':8' == '/access/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="shield-check"></i></span><span>مدیریت دسترسی کاربران</span>
+        </a>
+        {% endif %}
+        {% if perms.access.view_auditevent or request.user.is_superuser %}
+        <a href="{% url 'access:audit_list' %}" class="sidebar-link {% if request.path|slice:':14' == '/access/audit/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="clipboard-list"></i></span><span>سوابق اقدامات</span>
+        </a>
+        {% endif %}
+        <a href="{% url 'integrations:dashboard' %}" class="sidebar-link {% if request.path|slice:':14' == '/integrations/' %}sidebar-link-active{% endif %}">
+            <span class="sidebar-nav-icon"><i data-lucide="plug"></i></span><span>یکپارچه‌سازی‌ها</span>
+        </a>
+        {% if request.user.is_superuser %}
+        <a href="/admin/" class="sidebar-link">
+            <span class="sidebar-nav-icon"><i data-lucide="settings"></i></span><span>مدیریت سیستم</span>
+        </a>
+        {% endif %}
+        <a href="/account/profile/" class="sidebar-link">
+            <span class="sidebar-nav-icon"><i data-lucide="user-round"></i></span><span>پروفایل من</span>
+        </a>
+    </nav>
+
+    <div class="shrink-0 border-t border-white/10 p-4">
+        <div class="mb-4 flex min-w-0 items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10"><i data-lucide="user-round"></i></div>
+            <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-semibold">{{ request.user.get_full_name|default:request.user.username }}</div>
+                <div class="text-[11px] text-white/50">کاربر سامانه</div>
+            </div>
+        </div>
+        <form method="post" action="/account/logout/">
+            {% csrf_token %}
+            <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-red-200 transition hover:bg-red-500/10 hover:text-red-100">
+                <i data-lucide="log-out"></i><span>خروج از حساب کاربری</span>
+            </button>
+        </form>
+    </div>
+</aside>
+<div id="sidebar-overlay" class="fixed inset-0 z-40 hidden bg-black/50 lg:hidden"></div>

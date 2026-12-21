@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}کارکنان {{ brand.name }} | منابع انسانی{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <a href="{% url 'hr:dashboard' %}" class="text-xs font-semibold text-amber-700 hover:text-amber-800">← بازگشت به داشبورد منابع انسانی</a>
+            <h1 class="mt-2 text-2xl font-bold text-stone-800">کارکنان {{ brand.name }}</h1>
+            <p class="mt-1 text-sm text-stone-500">{{ brand.organization.name }} · فهرست افرادی که برای این برند سابقه همکاری ثبت‌شده دارند.</p>
+        </div>
+        <a href="{% url 'hr:employee_create' %}" class="rounded-xl bg-[#F5BC22] px-4 py-2.5 text-center text-sm font-bold text-stone-900">ثبت کارمند جدید</a>
+    </header>
+
+    <div class="grid grid-cols-2 gap-3"><div class="rounded-2xl border border-stone-200 bg-white p-4"><p class="text-xs text-stone-500">کل افراد مرتبط</p><p class="mt-2 text-2xl font-bold">{{ brand_employee_total }}</p></div><div class="rounded-2xl border border-emerald-100 bg-white p-4"><p class="text-xs text-stone-500">دارای همکاری فعال</p><p class="mt-2 text-2xl font-bold text-emerald-700">{{ brand_employee_active }}</p></div></div>
+
+    <form method="get" class="grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 md:grid-cols-[180px_1fr_auto]">
+        <select name="status" class="rounded-xl border border-stone-300 px-3 py-2.5 text-sm"><option value="all" {% if selected_status == 'all' %}selected{% endif %}>همه وضعیت‌ها</option><option value="active" {% if selected_status == 'active' %}selected{% endif %}>همکاری فعال</option><option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>غیرفعال یا پایان‌یافته</option></select>
+        <input type="search" name="q" value="{{ search_query }}" placeholder="جست‌وجوی نام یا کد پرسنلی" class="min-w-0 rounded-xl border border-stone-300 px-3 py-2.5 text-sm">
+        <button class="rounded-xl bg-stone-800 px-5 py-2.5 text-sm font-semibold text-white">جست‌وجو</button>
+    </form>
+
+    <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+        <div class="flex items-center justify-between border-b border-stone-100 px-5 py-4"><h2 class="font-bold text-stone-800">فهرست پرسنل برند</h2><span class="text-xs text-stone-500">{{ page_obj.paginator.count }} نفر</span></div>
+        <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-right text-sm">
+            <thead class="bg-stone-50 text-xs text-stone-500"><tr><th class="px-4 py-3">کد پرسنلی</th><th class="px-4 py-3">نام و نام خانوادگی</th><th class="px-4 py-3">سمت در برند</th><th class="px-4 py-3">وضعیت پرونده</th><th class="px-4 py-3">جزئیات</th></tr></thead>
+            <tbody class="divide-y divide-stone-100">
+            {% for employee in employees %}
+                <tr class="hover:bg-amber-50/30"><td class="px-4 py-4" dir="ltr">{{ employee.employee_code }}</td><td class="px-4 py-4"><div class="font-semibold text-stone-800">{{ employee.person.first_name }} {{ employee.person.last_name }}</div><div class="mt-1 text-xs text-stone-500">{{ employee.person.party.display_name }}</div></td><td class="px-4 py-4">{% for employment in employee.employments.all %}{% if employment.brand_id == brand.id %}<div>{{ employment.position.title }}</div><div class="text-xs text-stone-500">{{ employment.get_status_display }}</div>{% endif %}{% endfor %}</td><td class="px-4 py-4">{% if employee.is_active %}<span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs text-emerald-700">پرونده فعال</span>{% else %}<span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600">پرونده غیرفعال</span>{% endif %}</td><td class="px-4 py-4"><a href="{% url 'hr:employee_detail' employee.pk %}" class="font-semibold text-amber-700 hover:text-amber-900">مشاهده پرونده ←</a></td></tr>
+            {% empty %}<tr><td colspan="5" class="px-5 py-12 text-center text-stone-500">برای این برند سابقه همکاری ثبت نشده است.</td></tr>{% endfor %}
+            </tbody></table></div>
+        {% include "includes/pagination.html" %}
+    </div>
+</div>
+{% endblock %}

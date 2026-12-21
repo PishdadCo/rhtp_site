@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}میزکار مالی | پیشداد{% endblock %}
+{% block content %}
+<div class="space-y-6" dir="rtl">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="text-sm font-semibold text-amber-700">مدیریت مالی</p>
+      <h1 class="mt-1 text-2xl font-black text-slate-900">میزکار مالی</h1>
+      <p class="mt-2 text-sm text-slate-500">فاکتورها، دریافت‌ها و پرداخت‌ها و پیگیری صورتحساب‌های مالیاتی را از اینجا مدیریت کنید.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'finance:invoice_create' %}" class="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-900">+ صدور فاکتور</a>
+      <a href="{% url 'finance:payment_create' %}" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">+ ثبت دریافت / پرداخت</a>
+    </div>
+  </header>
+
+  <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <a href="{% url 'finance:invoice_list' %}" class="rounded-2xl border border-slate-200 bg-white p-4 hover:border-amber-300"><div class="text-xs text-slate-500">کل فاکتورها</div><div class="mt-2 text-3xl font-black text-slate-900">{{ invoice_stats.total_count|default:0 }}</div><div class="mt-2 text-xs text-slate-400">مشاهده فهرست ←</div></a>
+    <a href="{% url 'finance:invoice_list' %}?status=draft" class="rounded-2xl border border-slate-200 bg-white p-4 hover:border-amber-300"><div class="text-xs text-slate-500">پیش‌نویس</div><div class="mt-2 text-3xl font-black text-slate-700">{{ invoice_stats.draft_count|default:0 }}</div><div class="mt-2 text-xs text-slate-400">نیازمند تکمیل یا صدور ←</div></a>
+    <a href="{% url 'finance:invoice_list' %}?status=partial" class="rounded-2xl border border-slate-200 bg-white p-4 hover:border-amber-300"><div class="text-xs text-slate-500">پرداخت جزئی</div><div class="mt-2 text-3xl font-black text-amber-700">{{ invoice_stats.partial_count|default:0 }}</div><div class="mt-2 text-xs text-slate-400">پیگیری مانده حساب ←</div></a>
+    <a href="{% url 'finance:invoice_list' %}?status=overdue" class="rounded-2xl border border-rose-200 bg-white p-4 hover:border-rose-300"><div class="text-xs text-slate-500">سررسیدگذشته</div><div class="mt-2 text-3xl font-black text-rose-700">{{ invoice_stats.overdue_count|default:0 }}</div><div class="mt-2 text-xs text-rose-500">نیازمند پیگیری ←</div></a>
+  </section>
+
+  <section class="grid gap-5 xl:grid-cols-3">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 xl:col-span-2">
+      <div class="mb-4"><h2 class="font-bold text-slate-900">خلاصه مبالغ</h2><p class="mt-1 text-xs text-slate-500">مبالغ بر اساس واحد پول جدا شده‌اند تا ارزهای مختلف با هم جمع نشوند.</p></div>
+      <div class="grid gap-5 md:grid-cols-2">
+        <div>
+          <h3 class="mb-2 text-sm font-semibold text-slate-700">مجموع فاکتورها (به‌جز باطل‌شده)</h3>
+          {% for item in invoice_amounts_by_currency %}<div class="flex items-center justify-between border-b border-slate-100 py-2 text-sm"><span class="text-slate-500">{{ item.currency }}</span><strong class="tabular-nums text-slate-900">{{ item.total|floatformat:0 }}</strong></div>{% empty %}<p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">هنوز مبلغی برای فاکتورها ثبت نشده است.</p>{% endfor %}
+        </div>
+        <div>
+          <h3 class="mb-2 text-sm font-semibold text-slate-700">تراکنش‌های تکمیل‌شده</h3>
+          {% for item in payment_amounts_by_currency %}<div class="flex items-center justify-between border-b border-slate-100 py-2 text-sm"><span class="text-slate-500">{% if item.direction == 'incoming' %}دریافت{% else %}پرداخت{% endif %} · {{ item.currency }}</span><strong class="tabular-nums {% if item.direction == 'incoming' %}text-emerald-700{% else %}text-rose-700{% endif %}">{{ item.total|floatformat:0 }}</strong></div>{% empty %}<p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">هنوز تراکنش تکمیل‌شده‌ای ثبت نشده است.</p>{% endfor %}
+        </div>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500"><span>فاکتور صادرشده: {{ invoice_stats.issued_count|default:0 }}</span><span>پرداخت‌شده: {{ invoice_stats.paid_count|default:0 }}</span><span>پرداخت در انتظار: {{ payment_stats.pending_count|default:0 }}</span></div>
+    </div>
+
+    <aside class="rounded-2xl border border-slate-200 bg-white p-5">
+      <h2 class="font-bold text-slate-900">مسیرهای مالی</h2><p class="mt-1 text-xs text-slate-500">هر بخش پرونده و فهرست مستقل خود را دارد.</p>
+      <div class="mt-4 space-y-2">
+        <a href="{% url 'finance:invoice_list' %}" class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-amber-50">فاکتورها <span>←</span></a>
+        <a href="{% url 'finance:payment_list' %}" class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-amber-50">دریافت‌ها و پرداخت‌ها <span>←</span></a>
+        <a href="{% url 'finance:report' %}" class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-amber-50">گزارش مالی و مانده حساب‌ها <span>←</span></a>
+        <a href="{% url 'tax:dashboard' %}" class="flex items-center justify-between rounded-xl bg-amber-50 px-3 py-3 text-sm font-semibold text-amber-900 hover:bg-amber-100">سامانه مودیان <span>←</span></a>
+        <a href="{% url 'tax:invoice_list' %}" class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-amber-50">صورتحساب‌های مالیاتی <span>←</span></a>
+        <a href="{% url 'tax:profile_list' %}" class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-amber-50">پرونده‌های مالیاتی <span>←</span></a>
+      </div>
+      <p class="mt-4 text-xs leading-5 text-slate-400">ثبت دریافت یا پرداخت در بخش تراکنش‌ها انجام می‌شود و شماره مرجع یا کد پیگیری آن در پرونده پرداخت نگهداری می‌شود.</p>
+    </aside>
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-5">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-bold text-slate-900">فاکتورهای اخیر</h2><p class="mt-1 text-xs text-slate-500">برای مشاهده جزئیات، روی شماره فاکتور بزنید.</p></div><a href="{% url 'finance:invoice_list' %}" class="text-sm font-semibold text-amber-800">همه فاکتورها ←</a></div>
+    <div class="overflow-x-auto"><table class="w-full min-w-[700px] text-right text-sm"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="rounded-r-lg p-3">شماره</th><th>طرف حساب</th><th>برند</th><th>تاریخ صدور</th><th>مبلغ</th><th class="rounded-l-lg">وضعیت</th></tr></thead><tbody>
+      {% for invoice in recent_invoices %}<tr class="border-t border-slate-100"><td class="p-3"><a class="font-semibold text-slate-800 hover:text-amber-700" href="{% url 'finance:invoice_detail' invoice.pk %}">{{ invoice.invoice_number|default:"پیش‌نویس" }}</a></td><td>{{ invoice.counterparty_name|default:invoice.counterparty }}</td><td>{{ invoice.brand|default:"—" }}</td><td>{{ invoice.issue_date|jalali_date:"Y/m/d"|default:"—" }}</td><td class="tabular-nums">{{ invoice.total_amount|floatformat:0 }} {{ invoice.currency }}</td><td><span class="rounded-full bg-slate-100 px-2 py-1 text-xs">{{ invoice.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td colspan="6" class="p-8 text-center text-sm text-slate-500">هنوز فاکتوری ثبت نشده است.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-5">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-bold text-slate-900">تراکنش‌های اخیر</h2><p class="mt-1 text-xs text-slate-500">دریافت‌ها و پرداخت‌های ثبت‌شده و وضعیت آن‌ها.</p></div><a href="{% url 'finance:payment_list' %}" class="text-sm font-semibold text-amber-800">همه تراکنش‌ها ←</a></div>
+    <div class="overflow-x-auto"><table class="w-full min-w-[700px] text-right text-sm"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="rounded-r-lg p-3">طرف حساب</th><th>جهت</th><th>روش</th><th>مبلغ</th><th>شماره مرجع / پیگیری</th><th class="rounded-l-lg">وضعیت</th></tr></thead><tbody>
+      {% for payment in recent_payments %}<tr class="border-t border-slate-100"><td class="p-3"><a class="font-semibold text-slate-800 hover:text-amber-700" href="{% url 'finance:payment_detail' payment.pk %}">{{ payment.party }}</a></td><td>{{ payment.get_direction_display }}</td><td>{{ payment.get_method_display }}</td><td class="tabular-nums">{{ payment.amount|floatformat:0 }} {{ payment.currency }}</td><td class="text-xs text-slate-500">{{ payment.reference_number|default:payment.tracking_code|default:"—" }}</td><td><span class="rounded-full bg-slate-100 px-2 py-1 text-xs">{{ payment.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td colspan="6" class="p-8 text-center text-sm text-slate-500">هنوز تراکنشی ثبت نشده است.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+
+  <section class="rounded-2xl border border-rose-200 bg-white p-5">
+    <div class="mb-4 flex items-center justify-between gap-2"><div><h2 class="font-bold text-rose-800">فاکتورهای سررسیدگذشته</h2><p class="mt-1 text-xs text-slate-500">برای پیگیری وصول یا تعیین وضعیت پرداخت.</p></div><span class="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">{{ invoice_stats.overdue_count|default:0 }} فاکتور</span></div>
+    <div class="overflow-x-auto"><table class="w-full min-w-[620px] text-right text-sm"><thead class="bg-rose-50 text-xs text-slate-500"><tr><th class="rounded-r-lg p-3">شماره</th><th>طرف حساب</th><th>سررسید</th><th>مبلغ</th><th class="rounded-l-lg">وضعیت</th></tr></thead><tbody>
+      {% for invoice in overdue_invoices %}<tr class="border-t border-rose-100"><td class="p-3"><a href="{% url 'finance:invoice_detail' invoice.pk %}" class="font-semibold text-rose-800 hover:underline">{{ invoice.invoice_number|default:"پیش‌نویس" }}</a></td><td>{{ invoice.counterparty_name|default:invoice.counterparty }}</td><td>{{ invoice.due_date|jalali_date:"Y/m/d"|default:"—" }}</td><td class="tabular-nums">{{ invoice.total_amount|floatformat:0 }} {{ invoice.currency }}</td><td>{{ invoice.get_status_display }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="p-7 text-center text-sm text-slate-500">فاکتور سررسیدگذشته‌ای وجود ندارد.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+{% endblock %}

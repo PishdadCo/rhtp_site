@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | منابع انسانی{% endblock %}
+{% block content %}
+<div class="space-y-5">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div><h1 class="text-2xl font-bold text-stone-800">{{ page_title }}</h1><p class="mt-1 text-sm text-stone-500">سوابق و درخواست‌ها بر اساس محدوده دسترسی سازمانی شما نمایش داده می‌شوند.</p></div>
+    {% if create_url %}<a href="{{ create_url }}" class="rounded-xl bg-[#F5BC22] px-4 py-2.5 text-sm font-bold text-stone-900">ثبت مورد جدید</a>{% endif %}
+  </header>
+  <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+    <div class="overflow-x-auto"><table class="min-w-full divide-y divide-stone-100 text-sm">
+      <thead class="bg-stone-50 text-right text-stone-500"><tr><th class="px-4 py-3">کارمند</th><th class="px-4 py-3">جزئیات</th><th class="px-4 py-3">وضعیت</th><th class="px-4 py-3">ثبت</th>{% if can_review %}<th class="px-4 py-3">اقدام</th>{% endif %}</tr></thead>
+      <tbody class="divide-y divide-stone-100">
+      {% for item in items %}
+        <tr>
+          <td class="px-4 py-3 font-medium text-stone-800">{{ item.employment.employee.person.first_name }} {{ item.employment.employee.person.last_name }}<span class="block text-xs text-stone-400">{{ item.employment.position }}</span></td>
+          <td class="px-4 py-3 text-stone-600">
+            {% if operation_kind == "attendance" %}{{ item.work_date|jalali_date:"Y/m/d" }} · {{ item.get_status_display }} · {{ item.check_in|default:"—" }} تا {{ item.check_out|default:"—" }}
+            {% elif operation_kind == "leave" %}{{ item.get_leave_type_display }} · {{ item.start_date|jalali_date:"Y/m/d" }} تا {{ item.end_date|jalali_date:"Y/m/d" }}
+            {% elif operation_kind == "mission" %}{{ item.destination }} · {{ item.start_date|jalali_date:"Y/m/d" }} تا {{ item.end_date|jalali_date:"Y/m/d" }}
+            {% elif operation_kind == "shift" %}{{ item.shift.name }} · {{ item.get_weekday_display }} · {{ item.shift.start_time }} تا {{ item.shift.end_time }} · از {{ item.effective_from|jalali_date:"Y/m/d" }}
+            {% endif %}
+          </td>
+          <td class="px-4 py-3"><span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs">{% if item.get_status_display %}{{ item.get_status_display }}{% elif item.is_active %}فعال{% else %}غیرفعال{% endif %}</span></td>
+          <td class="px-4 py-3 text-xs text-stone-500">{{ item.created_at|jalali_date:"Y/m/d H:i" }}</td>
+          {% if can_review %}<td class="px-4 py-3"><div class="flex flex-wrap items-center gap-2">
+            {% if operation_kind == "attendance" and not item.approved_at %}<form method="post" action="{% url 'hr:attendance_approve' item.pk %}">{% csrf_token %}<button class="text-emerald-700">تأیید رکورد</button></form>
+            {% elif operation_kind == "leave" and item.status == "submitted" %}<form method="post" action="{% url 'hr:leave_review' item.pk 'approve' %}">{% csrf_token %}<button class="text-emerald-700">تأیید</button></form><form method="post" action="{% url 'hr:leave_review' item.pk 'reject' %}">{% csrf_token %}<button class="text-rose-700">رد</button></form>
+            {% elif operation_kind == "mission" and item.status == "submitted" %}<form method="post" action="{% url 'hr:mission_review' item.pk 'approve' %}">{% csrf_token %}<button class="text-emerald-700">تأیید</button></form><form method="post" action="{% url 'hr:mission_review' item.pk 'reject' %}">{% csrf_token %}<button class="text-rose-700">رد</button></form>
+            {% elif operation_kind == "mission" and item.status == "approved" %}<form method="post" action="{% url 'hr:mission_complete' item.pk %}" class="flex items-center gap-1">{% csrf_token %}<input name="actual_cost" type="number" min="0" step="0.01" placeholder="هزینه واقعی ({{ item.currency }})" class="w-36 rounded border px-2 py-1 text-xs"><button class="text-emerald-700">بستن مأموریت</button></form>
+            {% elif operation_kind == "attendance" and item.approved_at %}<span class="text-emerald-700">تأییدشده</span>{% else %}—{% endif %}
+          </div></td>{% endif %}
+        </tr>
+      {% empty %}<tr><td colspan="5" class="px-4 py-12 text-center text-stone-500">موردی برای نمایش وجود ندارد.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  {% if is_paginated %}<div class="flex justify-between text-sm"><span>صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span><div class="flex gap-3">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="text-amber-700">قبلی</a>{% endif %}{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="text-amber-700">بعدی</a>{% endif %}</div></div>{% endif %}
+</div>
+{% endblock %}

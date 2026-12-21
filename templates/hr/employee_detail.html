@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+            <a href="{% url 'hr:employee_list' %}" class="text-sm text-amber-700 hover:text-amber-800">بازگشت به کارکنان</a>
+            <div class="mt-2 flex flex-wrap items-center gap-3">
+                <h1 class="text-2xl font-bold text-slate-800">{{ employee.person.first_name }} {{ employee.person.last_name }}</h1>
+                {% if employee.is_active %}<span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">پرونده فعال</span>{% else %}<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">پرونده غیرفعال</span>{% endif %}
+            </div>
+            <p class="mt-1 text-sm text-slate-500" dir="ltr">کد پرسنلی: {{ employee.employee_code }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            {% if can_change_employee %}<a href="{% url 'hr:employee_update' employee.pk %}" class="rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">ویرایش مشخصات</a>
+            <form method="post" action="{% url 'hr:employee_toggle' employee.pk %}" onsubmit="return confirm('وضعیت پرونده پرسنلی تغییر کند؟');">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                {% if employee.is_active %}<button class="rounded-lg border border-red-200 px-4 py-2 text-sm text-red-700 hover:bg-red-50">غیرفعال‌سازی پرونده</button>{% else %}<button class="rounded-lg border border-emerald-200 px-4 py-2 text-sm text-emerald-700 hover:bg-emerald-50">فعال‌سازی پرونده</button>{% endif %}
+            </form>{% endif %}
+        </div>
+    </div>
+
+    {% if active_employment_conflict %}<div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">این پرونده غیرفعال است اما یک دوره همکاری با وضعیت فعال دارد. برای یکسان‌سازی، وضعیت دوره همکاری را بررسی کنید.</div>{% endif %}
+
+    <div class="grid gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-500">دوره‌های همکاری</p><p class="mt-2 text-2xl font-bold">{{ employment_count }}</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-500">سوابق تحصیلی</p><p class="mt-2 text-2xl font-bold">{{ education_count }}</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-500">سوابق شغلی</p><p class="mt-2 text-2xl font-bold">{{ work_experience_count }}</p></div>
+    </div>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="font-bold text-slate-800">اطلاعات هویتی و تماس</h2>
+        {% if can_view_private_contacts %}
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div><p class="text-xs text-slate-500">کد ملی</p><p class="mt-1 text-sm">{{ employee.person.national_id|default:"ثبت نشده" }}</p></div>
+            <div><p class="text-xs text-slate-500">تاریخ تولد</p><p class="mt-1 text-sm">{{ employee.person.birth_date|jalali_date:"Y/m/d"|default:"ثبت نشده" }}</p></div>
+            {% for contact in contact_points %}<div><p class="text-xs text-slate-500">{{ contact.get_contact_type_display }}{% if contact.is_primary %} (اصلی){% endif %}</p><p class="mt-1 break-all text-sm">{{ contact.value }}</p></div>{% endfor %}
+        </div>
+        {% if employee.person.user_id %}<div class="mt-5 border-t border-slate-100 pt-4"><p class="text-xs font-medium text-slate-500">حساب کاربری سامانه</p><p class="mt-1 text-sm">{{ employee.person.user.email }}{% if employee.person.user.mobile_number %} — {{ employee.person.user.mobile_number }}{% endif %}</p><p class="mt-1 text-xs text-slate-500">وضعیت ورود: {% if employee.person.user.is_active %}فعال{% else %}غیرفعال{% endif %}</p></div>{% endif %}
+        {% endif %}
+        {% if can_view_private_addresses and addresses %}<div class="mt-5 border-t border-slate-100 pt-4"><p class="text-xs text-slate-500">نشانی</p>{% for address in addresses %}<p class="mt-1 text-sm leading-7">{{ address.province }} {{ address.city }}{% if address.postal_code %}، کد پستی {{ address.postal_code }}{% endif %}<br>{{ address.address }}</p>{% endfor %}</div>{% endif %}
+        {% if can_view_private_contacts and employee.notes %}<div class="mt-4 border-t border-slate-100 pt-4"><p class="text-xs text-slate-500">توضیحات پرونده</p><p class="mt-1 whitespace-pre-line text-sm leading-7">{{ employee.notes }}</p></div>{% endif %}
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4"><div><h2 class="font-bold text-slate-800">دوره‌های همکاری</h2><p class="mt-1 text-xs text-slate-500">وضعیت دوره با وضعیت پرونده پرسنلی متفاوت است.</p></div>{% if employee.is_active and can_add_employment %}<a href="{% url 'hr:employment_create' %}?employee={{ employee.pk }}" class="text-sm font-medium text-amber-700">+ ثبت دوره همکاری</a>{% endif %}</div>
+        <div class="overflow-x-auto"><table class="w-full min-w-[900px] text-right text-sm"><thead class="bg-slate-50 text-xs text-slate-600"><tr><th class="px-4 py-3">سازمان / برند</th><th class="px-4 py-3">واحد / سمت</th><th class="px-4 py-3">نوع همکاری</th><th class="px-4 py-3">بازه</th><th class="px-4 py-3">وضعیت همکاری</th><th class="px-4 py-3">وضعیت رکورد</th><th class="px-4 py-3">عملیات</th></tr></thead><tbody class="divide-y divide-slate-100">
+        {% for item in employments %}<tr><td class="px-4 py-3">{{ item.organization.name }}<div class="text-xs text-slate-500">{{ item.brand.name|default:"بدون برند" }}</div></td><td class="px-4 py-3">{{ item.department.name|default:"—" }}<div class="text-xs text-slate-500">{{ item.position.title }}</div></td><td class="px-4 py-3">{{ item.get_employment_type_display }}</td><td class="px-4 py-3">{{ item.start_date|jalali_date:"Y/m/d" }} تا {{ item.end_date|jalali_date:"Y/m/d"|default:"—" }}</td><td class="px-4 py-3">{{ item.get_status_display }}</td><td class="px-4 py-3">{% if item.is_active %}<span class="text-emerald-700">قابل استفاده</span>{% else %}<span class="text-slate-500">بایگانی‌شده</span>{% endif %}</td><td class="px-4 py-3"><div class="flex items-center gap-3">{% if can_change_employment %}<a class="text-amber-700" href="{% url 'hr:employment_update' item.pk %}">ویرایش</a><form method="post" action="{% url 'hr:employment_toggle' item.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% if item.is_active %}<button class="text-red-600">بایگانی</button>{% else %}<button class="text-emerald-700">بازیابی</button>{% endif %}</form>{% endif %}</div></td></tr>{% empty %}<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">دوره همکاری ثبت نشده است.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-800">سوابق تحصیلی</h2>{% if employee.is_active and can_add_education %}<a href="{% url 'hr:education_create' %}?employee={{ employee.pk }}" class="text-sm font-medium text-amber-700">+ ثبت سابقه تحصیلی</a>{% endif %}</div>
+        <div class="overflow-x-auto"><table class="w-full min-w-[750px] text-right text-sm"><thead class="bg-slate-50 text-xs text-slate-600"><tr><th class="px-4 py-3">مقطع</th><th class="px-4 py-3">رشته</th><th class="px-4 py-3">دانشگاه / مؤسسه</th><th class="px-4 py-3">سال</th><th class="px-4 py-3">وضعیت رکورد</th><th class="px-4 py-3">عملیات</th></tr></thead><tbody class="divide-y divide-slate-100">
+        {% for item in educations %}<tr><td class="px-4 py-3">{{ item.get_degree_display }}</td><td class="px-4 py-3">{{ item.field_of_study }}</td><td class="px-4 py-3">{{ item.institution|default:"—" }}</td><td class="px-4 py-3">{{ item.graduation_year|default:"—" }}</td><td class="px-4 py-3">{% if item.is_active %}فعال{% else %}بایگانی‌شده{% endif %}</td><td class="px-4 py-3"><div class="flex gap-3">{% if can_change_education %}<a class="text-amber-700" href="{% url 'hr:education_update' item.pk %}">ویرایش</a><form method="post" action="{% url 'hr:education_toggle' item.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% if item.is_active %}<button class="text-red-600">بایگانی</button>{% else %}<button class="text-emerald-700">بازیابی</button>{% endif %}</form>{% endif %}</div></td></tr>{% empty %}<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">سابقه تحصیلی ثبت نشده است.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-800">سوابق شغلی</h2>{% if employee.is_active and can_add_workexperience %}<a href="{% url 'hr:workexperience_create' %}?employee={{ employee.pk }}" class="text-sm font-medium text-amber-700">+ ثبت سابقه شغلی</a>{% endif %}</div>
+        <div class="overflow-x-auto"><table class="w-full min-w-[800px] text-right text-sm"><thead class="bg-slate-50 text-xs text-slate-600"><tr><th class="px-4 py-3">شرکت / مجموعه</th><th class="px-4 py-3">عنوان شغلی</th><th class="px-4 py-3">شروع</th><th class="px-4 py-3">پایان</th><th class="px-4 py-3">وضعیت رکورد</th><th class="px-4 py-3">عملیات</th></tr></thead><tbody class="divide-y divide-slate-100">
+        {% for item in work_experiences %}<tr><td class="px-4 py-3">{{ item.company_name }}</td><td class="px-4 py-3">{{ item.job_title }}</td><td class="px-4 py-3">{{ item.start_date|jalali_date:"Y/m/d" }}</td><td class="px-4 py-3">{{ item.end_date|jalali_date:"Y/m/d"|default:"همچنان مشغول" }}</td><td class="px-4 py-3">{% if item.is_active %}فعال{% else %}بایگانی‌شده{% endif %}</td><td class="px-4 py-3"><div class="flex gap-3">{% if can_change_workexperience %}<a class="text-amber-700" href="{% url 'hr:workexperience_update' item.pk %}">ویرایش</a><form method="post" action="{% url 'hr:workexperience_toggle' item.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% if item.is_active %}<button class="text-red-600">بایگانی</button>{% else %}<button class="text-emerald-700">بازیابی</button>{% endif %}</form>{% endif %}</div></td></tr>{% empty %}<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">سابقه شغلی ثبت نشده است.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+</div>
+{% endblock %}

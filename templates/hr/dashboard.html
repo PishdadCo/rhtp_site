@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}منابع انسانی و ساختار سازمانی | پیشداد{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-sm font-semibold text-amber-700">مدیریت سرمایه انسانی</p>
+            <h1 class="mt-1 text-2xl font-bold text-stone-800">منابع انسانی و ساختار سازمانی</h1>
+            <p class="mt-2 text-sm text-stone-500">نمای کلی سازمان، برندها و وضعیت نیروی انسانی پیشداد</p>
+        </div>
+        {% if can_add_employee %}<a href="{% url 'hr:employee_create' %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5BC22] px-4 py-2.5 text-sm font-bold text-stone-900 hover:bg-amber-400">ثبت کارمند جدید</a>{% endif %}
+    </header>
+
+    <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <a href="{% url 'hr:employee_list' %}" class="block rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-amber-300"><p class="text-xs text-stone-500">کل پرونده‌های پرسنلی</p><p class="mt-2 text-2xl font-bold text-stone-800">{{ total_employees }}</p><span class="mt-2 block text-xs text-amber-800">مشاهده پرونده‌ها ←</span></a>
+        <a href="{% url 'hr:employee_list' %}?status=active" class="block rounded-2xl border border-emerald-100 bg-white p-4 transition hover:border-emerald-300"><p class="text-xs text-stone-500">کارکنان فعال</p><p class="mt-2 text-2xl font-bold text-emerald-700">{{ active_employees }}</p><span class="mt-2 block text-xs text-emerald-700">مشاهده کارکنان فعال ←</span></a>
+        <a href="{% url 'hr:employment_list' %}" class="block rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-amber-300"><p class="text-xs text-stone-500">دوره‌های همکاری فعال</p><p class="mt-2 text-2xl font-bold text-stone-800">{{ active_employments }}</p><span class="mt-2 block text-xs text-amber-800">مشاهده سوابق همکاری ←</span></a>
+        <a href="{% url 'hr:employment_list' %}?status=planned" class="block rounded-2xl border border-amber-100 bg-white p-4 transition hover:border-amber-300"><p class="text-xs text-stone-500">همکاری‌های شروع‌نشده</p><p class="mt-2 text-2xl font-bold text-amber-700">{{ pending_employments }}</p><span class="mt-2 block text-xs text-amber-800">بررسی همکاری‌ها ←</span></a>
+    </section>
+
+    <section class="space-y-3">
+        <div class="flex items-center justify-between gap-3">
+            <div><h2 class="text-lg font-bold text-stone-800">سازمان و برندها</h2><p class="mt-1 text-xs text-stone-500">برای مشاهده اعضا و سوابق همکاری، برند موردنظر را انتخاب کنید.</p></div>
+            <a href="{% url 'organization:list' %}" class="text-sm font-semibold text-amber-700 hover:text-amber-800">مدیریت ساختار سازمانی</a>
+        </div>
+        {% for organization in organizations %}
+        <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+            <div class="flex flex-col gap-2 border-b border-stone-100 bg-stone-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div><h3 class="font-bold text-stone-800">{{ organization.name }}</h3><p class="mt-1 text-xs text-stone-500">سازمان اصلی</p></div>
+                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">فعال</span>
+            </div>
+            <div class="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
+                {% for brand in brands %}
+                    {% if brand.organization_id == organization.id %}
+                    <a href="{% url 'hr:brand_employees' brand.pk %}" class="group rounded-xl border border-stone-200 p-4 transition hover:border-amber-400 hover:bg-amber-50/40">
+                        <div class="flex items-start justify-between gap-3">
+                            <div><h4 class="font-bold text-stone-800 group-hover:text-amber-800">{{ brand.name }}</h4><p class="mt-1 text-xs text-stone-500">{{ brand.code }}</p></div>
+                            <span class="rounded-lg bg-amber-100 p-2 text-amber-800"><i data-lucide="arrow-up-left" class="h-4 w-4"></i></span>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs">
+                            <span class="text-stone-500">کل کارکنان مرتبط</span><strong class="text-stone-800">{{ brand.employee_total }}</strong>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-xs">
+                            <span class="text-stone-500">همکاری فعال</span><strong class="text-emerald-700">{{ brand.employee_active }}</strong>
+                        </div>
+                    </a>
+                    {% endif %}
+                {% empty %}
+                    <p class="col-span-full py-8 text-center text-sm text-stone-500">هنوز برندی برای این سازمان ثبت نشده است.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center"><p class="font-semibold text-stone-700">سازمان فعالی ثبت نشده است.</p><a href="{% url 'organization:list' %}" class="mt-3 inline-block text-sm font-semibold text-amber-700">رفتن به مدیریت سازمان‌ها</a></div>
+        {% endfor %}
+    </section>
+
+    <section class="space-y-3">
+        <div><h2 class="text-lg font-bold text-stone-800">عملیات روزمره منابع انسانی</h2><p class="mt-1 text-xs text-stone-500">برنامه شیفت، ثبت حضور، مرخصی و مأموریت در همین بخش مدیریت می‌شود.</p></div>
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <a href="{% url 'hr:workshift_list' %}" class="rounded-2xl border border-stone-200 bg-white p-4 hover:border-amber-400"><strong class="text-stone-800">فهرست شیفت‌ها</strong><p class="mt-1 text-xs text-stone-500">ساعت کاری و برنامه هفتگی</p></a>
+            {% if can_add_workshift %}<a href="{% url 'hr:workshift_create' %}" class="rounded-2xl border border-stone-200 bg-amber-50 p-4 hover:border-amber-400"><strong class="text-stone-800">تعریف شیفت جدید</strong><p class="mt-1 text-xs text-stone-500">ثبت ساعت و روزهای کاری</p></a>{% endif %}
+            <a href="{% url 'hr:attendance_list' %}" class="rounded-2xl border border-stone-200 bg-white p-4 hover:border-amber-400"><strong class="text-stone-800">حضور و غیاب</strong><p class="mt-1 text-xs text-stone-500">فهرست و بررسی وضعیت روزانه</p></a>
+            {% if can_add_attendance %}<a href="{% url 'hr:attendance_create' %}" class="rounded-2xl border border-stone-200 bg-amber-50 p-4 hover:border-amber-400"><strong class="text-stone-800">ثبت حضور جدید</strong><p class="mt-1 text-xs text-stone-500">ثبت ورود، خروج و وضعیت روز</p></a>{% endif %}
+            <a href="{% url 'hr:leave_list' %}" class="rounded-2xl border border-stone-200 bg-white p-4 hover:border-amber-400"><strong class="text-stone-800">مرخصی‌ها</strong><p class="mt-1 text-xs text-stone-500">فهرست و بررسی درخواست‌ها</p></a>
+            {% if can_add_leave %}<a href="{% url 'hr:leave_create' %}" class="rounded-2xl border border-stone-200 bg-amber-50 p-4 hover:border-amber-400"><strong class="text-stone-800">ثبت درخواست مرخصی</strong><p class="mt-1 text-xs text-stone-500">درخواست روزانه یا ساعتی</p></a>{% endif %}
+            <a href="{% url 'hr:mission_list' %}" class="rounded-2xl border border-stone-200 bg-white p-4 hover:border-amber-400"><strong class="text-stone-800">مأموریت‌ها</strong><p class="mt-1 text-xs text-stone-500">فهرست، تأیید و هزینه مأموریت</p></a>
+            {% if can_add_mission %}<a href="{% url 'hr:mission_create' %}" class="rounded-2xl border border-stone-200 bg-amber-50 p-4 hover:border-amber-400"><strong class="text-stone-800">ثبت مأموریت جدید</strong><p class="mt-1 text-xs text-stone-500">ثبت درخواست مأموریت</p></a>{% endif %}
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'hr:shiftassignment_list' %}" class="inline-flex text-sm font-semibold text-amber-700">مشاهده برنامه شیفت کارکنان ←</a>
+            {% if can_add_shiftassignment %}<a href="{% url 'hr:shiftassignment_create' %}" class="inline-flex text-sm font-semibold text-amber-700">تخصیص شیفت به کارمند ←</a>{% endif %}
+        </div>
+    </section>
+
+    <section class="grid gap-3 md:grid-cols-2">
+        {% if can_view_education %}<a href="{% url 'hr:education_list' %}" class="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-amber-400"><div class="flex items-center gap-3"><i data-lucide="graduation-cap" class="h-5 w-5 text-amber-700"></i><div><h3 class="font-bold text-stone-800">سوابق تحصیلی کارکنان</h3><p class="mt-1 text-xs text-stone-500">مشاهده سوابق تحصیلی همه پرونده‌ها</p></div></div></a>{% endif %}
+        {% if can_view_workexperience %}<a href="{% url 'hr:workexperience_list' %}" class="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-amber-400"><div class="flex items-center gap-3"><i data-lucide="briefcase-business" class="h-5 w-5 text-amber-700"></i><div><h3 class="font-bold text-stone-800">سوابق شغلی کارکنان</h3><p class="mt-1 text-xs text-stone-500">مشاهده تجربه‌های شغلی کارکنان</p></div></div></a>{% endif %}
+        <a href="{% url 'hr:employee_list' %}" class="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-amber-400"><div class="flex items-center gap-3"><i data-lucide="contact-round" class="h-5 w-5 text-amber-700"></i><div><h3 class="font-bold text-stone-800">همه پرونده‌های پرسنلی</h3><p class="mt-1 text-xs text-stone-500">جست‌وجو و مشاهده کارکنان فعال و غیرفعال</p></div></div></a>
+        <a href="{% url 'hr:employment_list' %}" class="rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-amber-400"><div class="flex items-center gap-3"><i data-lucide="file-signature" class="h-5 w-5 text-amber-700"></i><div><h3 class="font-bold text-stone-800">سوابق همکاری و قراردادها</h3><p class="mt-1 text-xs text-stone-500">مشاهده دوره‌های همکاری و وضعیت آن‌ها</p></div></div></a>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}آماده‌سازی صورتحساب مؤدیان | پیشداد{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-5">
+  <div><h1 class="text-2xl font-bold">آماده‌سازی صورتحساب مؤدیان</h1><p class="mt-1 text-sm text-slate-500">فاکتور صادرشده مالی را به پرونده مالیاتی فروشنده متصل کنید.</p></div>
+  <div class="grid gap-3 md:grid-cols-3">
+    <div class="rounded-xl border bg-white p-4"><div class="mb-1 text-sm font-bold">۱. فاکتور مالی</div><p class="text-xs leading-6 text-slate-500">فقط فاکتور فروش صادرشده با واحد پول ریال انتخاب می‌شود.</p></div>
+    <div class="rounded-xl border bg-white p-4"><div class="mb-1 text-sm font-bold">۲. خریدار</div><p class="text-xs leading-6 text-slate-500">در نوع اول اطلاعات خریدار از پرونده طرف حساب خوانده و اعتبارسنجی می‌شود؛ در نوع دوم اطلاعات خریدار در صورتحساب درج نمی‌شود.</p></div>
+    <div class="rounded-xl border bg-white p-4"><div class="mb-1 text-sm font-bold">۳. پرونده فروشنده</div><p class="text-xs leading-6 text-slate-500">پرونده مالیاتی متناظر با سازمان و برند فاکتور را انتخاب کنید.</p></div>
+  </div>
+  <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-950">
+    <b>دامنه این نسخه:</b> نوع اول و دوم با الگوی فروش کالا و خدمات؛ موضوع اصلی، اصلاحی و برگشت از فروش. برای نوع اول، شناسه‌های خریدار از پرونده طرف حساب خوانده و اعتبارسنجی می‌شوند. اصلاحی و برگشت از فروش الزاماً به صورتحساب اصلی تأییدشده ارجاع دارند. ابطال صورتحساب تأییدشده از دکمه مستقل صفحه جزئیات انجام می‌شود. الگوهای تخصصی (ارزی، طلا، پیمانکاری، صادرات و...) در این نسخه فعال نشده‌اند.
+  </div>
+  {% if not has_ready_profiles %}<div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-800">هنوز پرونده فعال دارای کلید خصوصی معتبر در دسترس نیست. ابتدا از بخش «پرونده‌های مالیاتی» پرونده فروشنده را ثبت یا ویرایش و کلید خصوصی را بارگذاری کنید.</div>{% endif %}
+  <form method="post" class="space-y-4 rounded-2xl border bg-white p-5">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div><label class="mb-1 block text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<p class="mt-1 text-xs leading-6 text-slate-500">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>{% endfor %}
+    <div class="flex flex-wrap gap-2 border-t pt-4"><button class="rounded-xl bg-amber-600 px-5 py-2.5 font-semibold text-white" type="submit">ساخت پیش‌نویس و بررسی اطلاعات</button><a class="rounded-xl border px-5 py-2.5" href="{% url 'tax:dashboard' %}">انصراف</a></div>
+  </form>
+  <div class="rounded-xl border bg-slate-50 p-4 text-xs leading-6 text-slate-600">ساخت پیش‌نویس هیچ درخواستی به سامانه مؤدیان ارسال نمی‌کند. پس از ساخت، اطلاعات هدر، ردیف‌ها و پرداخت‌ها را در صفحه جزئیات بازبینی می‌کنید. ارسال فقط با اقدام صریح کاربر و وجود کلید خصوصی معتبر انجام می‌شود.</div>
+</div>
+<style>select,input,textarea{width:100%;border:1px solid #cbd5e1;border-radius:.65rem;padding:.7rem;background:white}select:focus,input:focus,textarea:focus{outline:2px solid #fbbf24;outline-offset:1px}</style>
+{% endblock %}

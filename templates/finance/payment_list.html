@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6" dir="rtl">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">پرداخت‌ها</h1>
+            <p class="mt-1 text-sm text-slate-500">مدیریت دریافت‌ها و پرداخت‌های مالی</p>
+        </div>
+        {% if can_add_payment %}<a href="{% url 'finance:payment_create' %}" class="rounded-lg bg-amber-700 px-4 py-2 text-sm text-white hover:bg-amber-700">ثبت پرداخت جدید</a>{% endif %}
+    </div>
+
+    <form method="get" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+        <div class="min-w-52 flex-1">
+            <label class="mb-1 block text-sm text-slate-600">جستجو</label>
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="نام طرف حساب، کد پیگیری یا شماره مرجع"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        </div>
+        <div>
+            <label class="mb-1 block text-sm text-slate-600">جهت</label>
+            <select name="direction" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <option value="">همه</option>
+                {% for value,label in direction_choices %}
+                <option value="{{ value }}" {% if request.GET.direction == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="mb-1 block text-sm text-slate-600">وضعیت</label>
+            <select name="status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <option value="">همه</option>
+                {% for value,label in status_choices %}
+                <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm text-white">جستجو</button>
+        <a href="{% url 'finance:payment_list' %}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600">پاک‌کردن</a>
+    </form>
+
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="p-3 text-right">طرف حساب</th>
+                        <th class="p-3 text-right">جهت</th>
+                        <th class="p-3 text-right">روش</th>
+                        <th class="p-3 text-right">مبلغ</th>
+                        <th class="p-3 text-right">تاریخ پرداخت</th>
+                        <th class="p-3 text-right">کد پیگیری</th>
+                        <th class="p-3 text-right">وضعیت</th>
+                        <th class="p-3 text-center">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for payment in payments %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3">{{ payment.party }}</td>
+                        <td class="p-3">{{ payment.get_direction_display }}</td>
+                        <td class="p-3">{{ payment.get_method_display }}</td>
+                        <td class="p-3 font-medium">{{ payment.amount|floatformat:0 }}</td>
+                        <td class="p-3">{{ payment.paid_at|jalali_date:"Y/m/d H:i"|default:"—" }}</td>
+                        <td class="p-3">{{ payment.tracking_code|default:"—" }}</td>
+                        <td class="p-3">{{ payment.get_status_display }}</td>
+                        <td class="p-3 text-center">
+                            <a href="{% url 'finance:payment_detail' payment.pk %}" class="text-amber-700 hover:underline">مشاهده</a>
+                            {% if payment.can_edit %}
+                            <span class="mx-1 text-slate-300">|</span>
+                            <a href="{% url 'finance:payment_update' payment.pk %}" class="text-amber-700 hover:underline">ویرایش</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="p-8 text-center text-slate-400">پرداختی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if is_paginated %}
+    <div class="flex justify-center gap-3 text-sm">
+        {% if page_obj.has_previous %}
+        <a class="rounded-lg border px-3 py-2" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|urlencode }}&status={{ request.GET.status|urlencode }}&direction={{ request.GET.direction|urlencode }}">قبلی</a>
+        {% endif %}
+        <span class="px-3 py-2 text-slate-500">صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="rounded-lg border px-3 py-2" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|urlencode }}&status={{ request.GET.status|urlencode }}&direction={{ request.GET.direction|urlencode }}">بعدی</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

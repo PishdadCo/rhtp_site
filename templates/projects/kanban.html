@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}برد وظایف | {{ project.title }}{% endblock %}
+{% block extra_css %}
+<style>
+.kanban-scroll{overflow-x:auto;padding-bottom:1rem}.kanban-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(285px, 320px);gap:1rem;align-items:start;min-width:max-content}.kanban-column{background:#eef2f7;border:1px solid #e2e8f0;border-radius:16px;min-height:420px}.kanban-drop{min-height:320px}.task-card{cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .15s,box-shadow .15s}.task-card:active{cursor:grabbing}.task-card.dragging{opacity:.45;transform:rotate(1deg)}.kanban-drop.drag-over{background:#dbeafe;border-radius:12px;outline:2px dashed #60a5fa;outline-offset:-5px}
+</style>
+{% endblock %}
+{% block content %}
+<div class="space-y-5" dir="rtl">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 text-sm text-slate-500"><a href="{% url 'projects:project_detail' project.pk %}" class="hover:text-blue-700">{{ project.code }} · {{ project.title }}</a><span>/</span><span>برد وظایف</span></div>
+      <h1 class="text-2xl font-black mt-2">برد کانبان پروژه</h1>
+      <p class="text-sm text-slate-500 mt-1">وظایف را بین ستون‌ها جابه‌جا کنید و وضعیت اجرای پروژه را دنبال کنید.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'projects:project_detail' project.pk %}" class="rounded-xl border bg-white px-4 py-2 text-sm">نمای کلی پروژه</a>
+      {% if can_add_task %}<a href="{% url 'projects:task_create' project.pk %}" class="rounded-xl bg-amber-400 px-4 py-2 text-sm text-white">+ وظیفه جدید</a>{% endif %}
+    </div>
+  </div>
+  {% include "projects/_project_navigation.html" %}
+  <div class="rounded-2xl border bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3"><span class="text-sm text-slate-500">برد فعال</span><form method="get"><select name="board" onchange="this.form.submit()" class="rounded-lg border-slate-200 text-sm">{% for item in boards %}<option value="{{ item.pk }}" {% if item.pk == board.pk %}selected{% endif %}>{{ item.title }}</option>{% endfor %}</select></form>{% if can_manage_board %}<a href="{% url 'projects:board_update' board.pk %}" class="text-xs text-blue-700">تنظیمات برد</a><a href="{% url 'projects:column_create' board.pk %}" class="text-xs text-blue-700">+ ستون</a>{% endif %}</div>
+    <div class="text-sm text-slate-500">پیشرفت پروژه: <strong class="text-slate-800">{{ calculated_progress }}٪</strong></div>
+  </div>
+  <div class="kanban-scroll">
+    <div class="kanban-grid">
+      {% if unassigned_tasks %}<section class="kanban-column p-3"><header class="px-1 pb-3"><h2 class="font-bold text-sm">بدون ستون / وظایف قدیمی</h2></header><div class="space-y-2.5">{% for task in unassigned_tasks %}<article class="task-card rounded-xl border border-slate-200 bg-white p-3.5" draggable="{% if can_change %}true{% else %}false{% endif %}" data-task-id="{{ task.pk }}"><a href="{% url 'projects:task_detail' task.pk %}" class="font-semibold text-sm text-blue-700">{{ task.title }}</a><div class="mt-2 text-xs text-slate-500">{{ task.get_status_display }} · {{ task.due_date|jalali_date:"Y/m/d"|default:"بدون مهلت" }}</div></article>{% endfor %}</div></section>{% endif %}
+      {% for column in columns %}
+      <section class="kanban-column p-3" data-column-id="{{ column.pk }}">
+        <header class="flex items-center justify-between gap-2 px-1 pb-3">
+          <div class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full {% if column.task_status == 'done' %}bg-emerald-500{% elif column.task_status == 'blocked' %}bg-rose-500{% elif column.task_status == 'in_progress' %}bg-amber-500{% elif column.task_status == 'review' %}bg-violet-500{% else %}bg-blue-500{% endif %}"></span><h2 class="font-bold text-sm">{{ column.title }}</h2><span class="rounded-full bg-white px-2 py-0.5 text-xs text-slate-500">{{ column.tasks.count }}</span></div>
+          {% if can_manage_board %}<a href="{% url 'projects:column_update' column.pk %}" class="text-xs text-blue-700">ویرایش</a>{% endif %}
+        </header>
+        <div class="kanban-drop space-y-2.5" data-column-id="{{ column.pk }}" data-status="{{ column.task_status }}">
+          {% for task in column.tasks.all %}
+            {% if task.status != 'cancelled' %}
+            <article class="task-card rounded-xl border border-slate-200 bg-white p-3.5" draggable="{% if can_change %}true{% else %}false{% endif %}" data-task-id="{{ task.pk }}">
+              <div class="flex items-start justify-between gap-2"><a href="{% url 'projects:task_detail' task.pk %}" class="font-semibold text-sm leading-6 text-slate-800 hover:text-blue-700">{{ task.title }}</a><span class="shrink-0 rounded-md px-2 py-1 text-[10px] {% if task.priority == 'urgent' %}bg-rose-100 text-rose-700{% elif task.priority == 'high' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ task.get_priority_display }}</span></div>
+              {% if task.description %}<p class="mt-2 text-xs leading-5 text-slate-500">{{ task.description|truncatechars:100 }}</p>{% endif %}
+              {% if task.milestone %}<div class="mt-2 text-[11px] text-indigo-600">مرحله: {{ task.milestone.title }}</div>{% endif %}
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                <div class="flex -space-x-1 space-x-reverse">{% for assignment in task.assignments.all %}{% if assignment.is_active %}<span title="{{ assignment.user.get_full_name|default:assignment.user.email }}" class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-slate-100 text-[10px] font-bold text-slate-600">{{ assignment.user.get_full_name|default:assignment.user.email|slice:":1" }}</span>{% endif %}{% empty %}<span class="text-[11px] text-slate-400">بدون مسئول</span>{% endfor %}</div>
+                <span class="text-[11px] {% if task.due_date and task.due_date < today %}text-rose-600{% else %}text-slate-400{% endif %}">{% if task.due_date %}مهلت: {{ task.due_date|jalali_date:"Y/m/d" }}{% else %}بدون مهلت{% endif %}</span>
+              </div>
+            </article>
+            {% endif %}
+          {% empty %}<div class="rounded-lg border border-dashed border-slate-300 p-4 text-center text-xs text-slate-400">هنوز وظیفه‌ای در این ستون نیست.</div>{% endfor %}
+        </div>
+        {% if can_add_task %}<a class="mt-3 block rounded-lg px-2 py-2 text-center text-xs font-medium text-slate-500 hover:bg-white hover:text-blue-700" href="{% url 'projects:task_create' project.pk %}">+ افزودن وظیفه</a>{% endif %}
+      </section>
+      {% empty %}<div class="rounded-xl bg-white p-8 text-center text-slate-500">برای این برد ستونی تعریف نشده است. از مدیریت برد، ستون‌ها را اضافه کنید.</div>{% endfor %}
+    </div>
+  </div>
+  <p id="kanban-message" class="hidden rounded-xl border p-3 text-sm" role="status"></p>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+ const canMove = {{ can_change|yesno:"true,false" }};
+ if(!canMove) return;
+ let dragged = null;
+ const message = document.getElementById('kanban-message');
+ function csrf(){const m=document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);return m?decodeURIComponent(m[1]):'';}
+ function show(text,ok){message.textContent=text;message.className='rounded-xl border p-3 text-sm '+(ok?'border-emerald-200 bg-emerald-50 text-emerald-700':'border-rose-200 bg-rose-50 text-rose-700');}
+ async function move(card,column,override){
+  const reason = column.dataset.status === 'blocked' ? (prompt('دلیل توقف این وظیفه را وارد کنید:') || '') : '';
+  if(column.dataset.status === 'blocked' && !reason.trim()) throw new Error('برای انتقال به ستون مسدود، دلیل توقف لازم است.');
+  const body=new URLSearchParams({column_id:column.dataset.columnId,sort_order:String(column.querySelectorAll('[data-task-id]').length),override_dependencies:override?'1':'0',blocked_reason:reason});
+  const response=await fetch('{% url "projects:task_move" 0 %}'.replace('/0/move/','/'+card.dataset.taskId+'/move/'),{method:'POST',headers:{'X-CSRFToken':csrf(),'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest'},body});
+  const data=await response.json();
+  if(response.status===409 && data.dependencies){if(confirm(data.error+'\n'+data.dependencies.join('\n')+'\n\nبا وجود پیش‌نیازهای باز، انتقال با تأیید مدیر انجام شود؟')) return move(card,column,true);}
+  if(!response.ok || !data.ok) throw new Error(data.error||'انتقال وظیفه انجام نشد.');
+  column.appendChild(card);show('وضعیت وظیفه به‌روزرسانی شد.',true);
+ }
+ document.querySelectorAll('.task-card[draggable="true"]').forEach(card=>{
+  card.addEventListener('dragstart',e=>{dragged=card;card.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',card.dataset.taskId);});
+  card.addEventListener('dragend',()=>{card.classList.remove('dragging');document.querySelectorAll('.kanban-drop').forEach(x=>x.classList.remove('drag-over'));});
+ });
+ document.querySelectorAll('.kanban-drop').forEach(column=>{
+  column.addEventListener('dragover',e=>{e.preventDefault();column.classList.add('drag-over');});
+  column.addEventListener('dragleave',()=>column.classList.remove('drag-over'));
+  column.addEventListener('drop',async e=>{e.preventDefault();column.classList.remove('drag-over');if(!dragged)return;try{await move(dragged,column,false);}catch(err){show(err.message,false);}});
+ });
+})();
+</script>
+{% endblock %}

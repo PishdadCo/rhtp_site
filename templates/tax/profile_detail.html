@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}پرونده مالیاتی {{ profile.title }} | پیشداد{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div><h1 class="text-2xl font-bold">پرونده مالیاتی فروشنده</h1><p class="mt-1 text-sm text-slate-500">{{ profile.title }} · {{ profile.organization }}{% if profile.brand %} · {{ profile.brand }}{% endif %}</p></div>
+    <div class="flex flex-wrap gap-2">
+      <a class="rounded-xl border px-4 py-2" href="{% url 'tax:profile_list' %}">فهرست پرونده‌ها</a>
+      {% if can_change %}<a class="rounded-xl bg-amber-600 px-4 py-2 text-white" href="{% url 'tax:profile_update' profile.pk %}">ویرایش مشخصات و کلیدها</a>{% endif %}
+      {% if can_tools %}<a class="rounded-xl border border-amber-300 px-4 py-2 text-amber-800" href="{% url 'tax:profile_tools' profile.pk %}">ابزارهای اتصال</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-3">
+    <section class="rounded-2xl border bg-white p-5 lg:col-span-2">
+      <h2 class="mb-4 font-bold">مشخصات مؤدی</h2>
+      <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2 text-sm">
+        <div><dt class="text-slate-500">عنوان پرونده</dt><dd class="mt-1 font-semibold">{{ profile.title }}</dd></div>
+        <div><dt class="text-slate-500">سازمان</dt><dd class="mt-1 font-semibold">{{ profile.organization }}</dd></div>
+        <div><dt class="text-slate-500">برند</dt><dd class="mt-1 font-semibold">{{ profile.brand|default:"بدون برند اختصاصی" }}</dd></div>
+        <div><dt class="text-slate-500">نوع مؤدی</dt><dd class="mt-1 font-semibold">{{ profile.get_seller_type_display|default:"ثبت نشده" }}</dd></div>
+        <div><dt class="text-slate-500">نام رسمی فروشنده</dt><dd class="mt-1 font-semibold">{{ profile.seller_name|default:"ثبت نشده" }}</dd></div>
+        <div><dt class="text-slate-500">نام تجاری</dt><dd class="mt-1 font-semibold">{{ profile.brand_name|default:"ثبت نشده" }}</dd></div>
+        <div><dt class="text-slate-500">شناسه ملی / کد ملی</dt><dd class="mt-1 font-semibold" dir="ltr">{{ profile.national_id|default:"ثبت نشده" }}</dd></div>
+        <div><dt class="text-slate-500">کد اقتصادی</dt><dd class="mt-1 font-semibold" dir="ltr">{{ profile.economic_code }}</dd></div>
+        <div><dt class="text-slate-500">کد پستی</dt><dd class="mt-1 font-semibold" dir="ltr">{{ profile.postal_code|default:"ثبت نشده" }}</dd></div>
+        <div><dt class="text-slate-500">ایمیل رسمی</dt><dd class="mt-1 font-semibold">{{ profile.email|default:"ثبت نشده" }}</dd></div>
+        <div><dt class="text-slate-500">شناسه حافظه مالیاتی</dt><dd class="mt-1 font-semibold" dir="ltr">{{ profile.fiscal_id }}</dd></div>
+        <div><dt class="text-slate-500">کد شعبه</dt><dd class="mt-1 font-semibold" dir="ltr">{{ profile.branch_code|default:"ثبت نشده" }}</dd></div>
+        <div><dt class="text-slate-500">محیط اتصال</dt><dd class="mt-1 font-semibold">{{ profile.get_environment_display }}</dd></div>
+        <div><dt class="text-slate-500">وضعیت پرونده</dt><dd class="mt-1 font-semibold">{% if profile.is_active %}<span class="text-green-700">فعال</span>{% else %}<span class="text-red-700">غیرفعال</span>{% endif %}</dd></div>
+      </dl>
+    </section>
+    <section class="rounded-2xl border bg-white p-5">
+      <h2 class="mb-4 font-bold">وضعیت فایل‌های امنیتی</h2>
+      <div class="space-y-3 text-sm">
+        <div class="flex items-center justify-between gap-2"><span>کلید خصوصی</span>{% if private_key_ready %}<span class="rounded-full bg-green-50 px-3 py-1 text-green-700">بارگذاری شده</span>{% else %}<span class="rounded-full bg-red-50 px-3 py-1 text-red-700">نیازمند بارگذاری</span>{% endif %}</div>
+        <div class="flex items-center justify-between gap-2"><span>کلید عمومی</span>{% if public_key_ready %}<span class="rounded-full bg-green-50 px-3 py-1 text-green-700">بارگذاری شده</span>{% else %}<span class="rounded-full bg-slate-100 px-3 py-1 text-slate-600">ثبت نشده</span>{% endif %}</div>
+        <p class="border-t pt-3 text-xs leading-6 text-slate-500">فایل‌ها در فضای ذخیره‌سازی خصوصی نگهداری می‌شوند و مسیر یا محتوای کلیدها در این صفحه نمایش داده نمی‌شود. برای تعویض کلید از دکمه ویرایش استفاده کنید.</p>
+        {% if not private_key_ready and can_change %}<a class="block rounded-lg bg-amber-600 px-3 py-2 text-center font-medium text-white" href="{% url 'tax:profile_update' profile.pk %}">بارگذاری کلید خصوصی</a>{% endif %}
+      </div>
+    </section>
+  </div>
+
+  {% if profile.is_active and not private_key_ready %}<div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">این پرونده فعال است، اما کلید خصوصی در دسترس نیست؛ ارسال صورتحساب با این پرونده غیرفعال خواهد بود.</div>{% endif %}
+
+  <section class="overflow-hidden rounded-2xl border bg-white">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b p-4"><h2 class="font-bold">آخرین صورتحساب‌های این پرونده</h2><a class="text-sm font-medium text-amber-700" href="{% url 'tax:invoice_list' %}">مشاهده همه صورتحساب‌ها ←</a></div>
+    <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50"><tr><th class="p-3 text-right">فاکتور مالی</th><th class="p-3 text-right">شناسه مالیاتی</th><th class="p-3 text-right">وضعیت</th><th class="p-3"></th></tr></thead><tbody>
+      {% for item in recent_invoices %}<tr class="border-t"><td class="p-3">{{ item.invoice }}</td><td class="p-3" dir="ltr">{{ item.tax_id|default:"—" }}</td><td class="p-3">{{ item.get_status_display }}</td><td class="p-3 text-left"><a class="text-amber-700" href="{% url 'tax:invoice_detail' item.pk %}">جزئیات</a></td></tr>
+      {% empty %}<tr><td colspan="4" class="p-6 text-center text-slate-500">هنوز صورتحسابی برای این پرونده آماده نشده است.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+{% endblock %}

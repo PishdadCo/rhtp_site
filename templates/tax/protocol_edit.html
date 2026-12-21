@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}ویرایش ساختار صورتحساب مؤدیان{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-5">
+  <div class="flex flex-wrap justify-between items-center gap-3">
+    <div><h1 class="text-2xl font-bold">ویرایش ساختار صورتحساب مؤدیان</h1><p class="text-slate-500 mt-1">فاکتور داخلی {{ item.invoice }} — نسخه پروتکل {{ item.protocol_version }}</p></div>
+    <a class="border rounded-xl px-4 py-2" href="{% url 'tax:invoice_detail' item.pk %}">بازگشت به صورتحساب</a>
+  </div>
+  <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
+    <b>ویرایشگر پروتکل کامل RC_IITP.IS V7.5</b>
+    <p>هدر، بدنه و پرداخت به‌صورت JSON مستقل ذخیره می‌شوند. فیلدهای اختیاری و اختصاصی الگو را می‌توان اضافه کرد؛ فیلد خارج از الگو نباید ارسال شود. اعتبارسنجی نهایی سازمان مالیاتی به الگو، نوع و موضوع صورتحساب وابسته است.</p>
+    <p><b>هدر:</b> taxid, indatim, Indati2m, inty, inno, irtaxid, inp, ins, tins, tob, bid, tinb, sbc, bpc, bbc, ft, bpn, scln, scc, cdcn, cdcd, crn, billid, tprdis, tdis, tadis, tvam, todam, tbill, tonw, torv, tocv, setm, cap, insp, tvop, Tax17, tinc, lno, lrno, ocu, oci, dco, dci, tid, rid, lt, cno, did, sg, asn, asd, in, an.</p>
+    <p><b>بدنه:</b> sstid, sstt, am, mu, nw, fee, cfee, cut, exr, ssrv, sscv, prdis, dis, adis, vra, vam, odt, odr, odam, olt, olr, olam, consfee, spro, bros, tcpbs, cop, vop, bsrn, tsstam, cui, cpr, sovat, vba.</p>
+    <p><b>پرداخت:</b> iinn, acn, trmn, pmt, trn, pcn, pid, pdt, pv.</p>
+    <p>مقادیر شناسه‌ای را رشته نگه دارید تا صفر ابتدایی حذف نشود. تاریخ/زمان‌های پروتکل معمولاً Unix timestamp میلی‌ثانیه‌ای هستند. برای فاکتورهای قدیمی منتقل‌شده امکان ارسال مجدد وجود ندارد.</p>
+  </div>
+  <form method="post" class="space-y-5">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="rounded-lg bg-red-50 text-red-700 p-3">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<section class="bg-white border rounded-2xl p-4 space-y-2">
+      <label class="font-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      <p class="text-xs text-slate-500">{% if field.name == 'header_data' %}شیء JSON هدر؛ تمام فیلدهای مشترک و اختصاصی مانند inty، inp، ins، شناسه‌ها و جمع مبالغ در همین ساختار قرار می‌گیرند.{% elif field.name == 'body_data' %}آرایه‌ای از ردیف‌های بادی؛ هر ردیف یک شیء مستقل است و فیلدهای اختیاری پروتکل نیز قابل درج هستند.{% else %}آرایه پرداخت‌ها؛ در صورت نداشتن اطلاعات پرداخت مستقل، آرایه خالی [] بماند.{% endif %}</p>
+      {{ field }}{% for error in field.errors %}<p class="text-sm text-red-600">{{ error }}</p>{% endfor %}
+    </section>{% endfor %}
+    <div class="flex gap-2"><button class="rounded-xl bg-amber-600 text-white px-5 py-3" type="submit">ذخیره ساختار صورتحساب</button><a class="rounded-xl border px-5 py-3" href="{% url 'tax:invoice_detail' item.pk %}">انصراف</a></div>
+  </form>
+</div>
+<style>textarea{width:100%;border:1px solid #cbd5e1;border-radius:.75rem;padding:1rem;background:#fff;min-height:14rem;white-space:pre;tab-size:2}textarea:focus{outline:2px solid #f59e0b;outline-offset:1px}</style>
+{% endblock %}

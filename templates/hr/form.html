@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-6">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">{{ page_title }}</h1>
+            <p class="mt-1 text-sm text-slate-500">اطلاعات را ثبت کنید؛ سوابق قبلی در پرونده حفظ می‌شوند.</p>
+        </div>
+        <a href="{{ cancel_href }}" class="text-sm font-medium text-amber-700 hover:text-amber-800">بازگشت</a>
+    </div>
+
+    <form method="post" class="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% if form_kind == "employee" %}
+            {% if form.existing_person %}
+                <section class="space-y-4">
+                    <div><h2 class="font-bold text-slate-800">انتخاب یا ایجاد پرونده هویتی</h2><p class="mt-1 text-xs text-slate-500">اگر شخص از قبل در سامانه ثبت شده، او را انتخاب کنید؛ در غیر این صورت اطلاعات شخص جدید را وارد کنید.</p></div>
+                    {% with field=form.existing_person %}
+                    <div><label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium">{{ field.label }}</label>{{ field }}{% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                    {% endwith %}
+                </section>
+            {% endif %}
+            <section class="space-y-4 border-t border-slate-100 pt-5">
+                <h2 class="font-bold text-slate-800">اطلاعات هویتی</h2>
+                <div class="grid gap-4 md:grid-cols-2">
+                    {% for field in form %}
+                        {% if field.name == "first_name" or field.name == "last_name" or field.name == "national_id" or field.name == "birth_date" %}
+                        <div><label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium">{{ field.label }}</label>{{ field }}{% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="space-y-4 border-t border-slate-100 pt-5">
+                <h2 class="font-bold text-slate-800">راه‌های ارتباطی</h2>
+                <div class="grid gap-4 md:grid-cols-2">
+                    {% for field in form %}{% if field.name == "mobile" or field.name == "phone" or field.name == "email" %}
+                    <div><label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                    {% endif %}{% endfor %}
+                </div>
+                <p class="text-xs text-slate-500">این موارد به‌عنوان راه ارتباطی پرونده ثبت می‌شوند و ایمیل یا موبایل ورود به حساب کاربری را تغییر نمی‌دهند. خالی‌گذاشتن فیلد، مقدار قبلی را حفظ می‌کند.</p>
+            </section>
+            <section class="space-y-4 border-t border-slate-100 pt-5">
+                <h2 class="font-bold text-slate-800">نشانی</h2>
+                <div class="grid gap-4 md:grid-cols-3">
+                    {% for field in form %}{% if field.name == "province" or field.name == "city" or field.name == "postal_code" %}
+                    <div><label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                    {% endif %}{% endfor %}
+                </div>
+                {% with field=form.address_text %}<div><label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium">{{ field.label }}</label>{{ field }}<p class="mt-1 text-xs text-slate-500">اگر نشانی را خالی بگذارید، نشانی قبلی حفظ می‌شود.</p>{% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>{% endwith %}
+            </section>
+            <section class="space-y-4 border-t border-slate-100 pt-5">
+                <h2 class="font-bold text-slate-800">اطلاعات پرونده پرسنلی</h2>
+                <div class="grid gap-4 md:grid-cols-2">
+                    {% for field in form %}{% if field.name == "employee_code" or field.name == "is_active" %}
+                    <div><label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium">{{ field.label }}</label><div class="flex items-center gap-2">{{ field }}</div>{% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                    {% endif %}{% endfor %}
+                </div>
+                {% with field=form.notes %}<div><label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>{% endwith %}
+            </section>
+        {% else %}
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {% for field in form %}
+                <div class="{% if field.name == 'notes' or field.name == 'description' %}md:col-span-2{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">{{ field.label }}{% if field.field.required %}<span class="mr-1 text-red-500">*</span>{% endif %}</label>
+                    {{ field }}
+                    {% if field.help_text %}<p class="mt-1 text-xs leading-5 text-slate-500">{{ field.help_text }}</p>{% endif %}
+                    {% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+            <a href="{{ cancel_href }}" class="rounded-lg border border-slate-300 px-5 py-2.5 text-center text-sm text-slate-700 hover:bg-slate-50">انصراف</a>
+            <button type="submit" class="rounded-lg bg-amber-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-amber-700">{{ submit_label }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
