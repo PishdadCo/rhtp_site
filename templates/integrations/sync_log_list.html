@@ -1,0 +1,80 @@
+
+{% extends "base.html" %}
+
+{% block title %}گزارش‌های همگام‌سازی | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800">گزارش‌های همگام‌سازی</h1>
+        <p class="mt-1 text-sm text-slate-500">سوابق انتقال اطلاعات به سامانه‌های خارجی و از آن‌ها</p>
+    </div>
+
+    <form method="get" class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-4">
+        <select name="integration" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="">همه اتصال‌ها</option>
+            {% for item in integrations %}
+            <option value="{{ item.pk }}" {% if selected_integration == item.pk|stringformat:"s" %}selected{% endif %}>
+                {{ item.name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <select name="direction" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="">همه جهت‌ها</option>
+            {% for value,label in direction_choices %}
+            <option value="{{ value }}" {% if selected_direction == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="">همه وضعیت‌ها</option>
+            {% for value,label in status_choices %}
+            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <button class="rounded-lg bg-slate-800 px-4 py-2 text-sm text-white">فیلتر</button>
+    </form>
+
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="p-4 text-right">اتصال</th>
+                        <th class="p-4 text-right">جهت</th>
+                        <th class="p-4 text-right">نوع داده</th>
+                        <th class="p-4 text-right">شناسه خارجی</th>
+                        <th class="p-4 text-right">وضعیت</th>
+                        <th class="p-4 text-right">پردازش‌شده</th>
+                        <th class="p-4 text-right">ناموفق</th>
+                        <th class="p-4 text-right">زمان شروع</th>
+                        <th class="p-4 text-right">جزئیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for log in logs %}
+                    <tr>
+                        <td class="p-4">{{ log.integration.name }}</td>
+                        <td class="p-4">{{ log.get_direction_display }}</td>
+                        <td class="p-4">{{ log.entity_type }}</td>
+                        <td class="p-4 font-mono" dir="ltr">{{ log.external_id|default:"—" }}</td>
+                        <td class="p-4">{{ log.get_status_display }}</td>
+                        <td class="p-4">{{ log.records_processed }}</td>
+                        <td class="p-4">{{ log.records_failed }}</td>
+                        <td class="p-4">{{ log.started_at|jalali_date:"Y/m/d H:i" }}</td>
+                        <td class="p-4">
+                            <a href="{% url 'integrations:sync_log_detail' log.pk %}"
+                               class="text-amber-700 hover:underline">مشاهده</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="9" class="p-8 text-center text-slate-400">گزارشی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

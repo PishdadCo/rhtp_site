@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}غیرفعال‌سازی سمت سازمانی | پیشداد{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="bg-white border border-slate-200 rounded-2xl p-7">
+        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl mb-5">!</div>
+        <h1 class="text-xl font-bold text-slate-800">غیرفعال‌سازی سمت سازمانی</h1>
+        <p class="text-sm text-slate-500 mt-3 leading-7">
+            آیا می‌خواهید سمت <strong class="text-slate-800">{{ object.title }}</strong> در سازمان <strong class="text-slate-800">{{ organization.name }}</strong> غیرفعال شود؟
+        </p>
+        <p class="text-xs text-amber-800 bg-amber-50 rounded-xl p-3 mt-4 leading-6">
+            اطلاعات کارکنان و سوابق قبلی حفظ می‌شوند. این سمت در فرم‌های جدید قابل انتخاب نخواهد بود، مشروط بر اینکه فرم‌های وابسته فقط سمت‌های فعال را نمایش دهند.
+        </p>
+        <form method="post" class="flex flex-col sm:flex-row gap-3 mt-6">
+            {% csrf_token %}
+            <button type="submit" class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-6 py-3 text-sm">بله، غیرفعال شود</button>
+            <a href="{% url 'organization:position-list' organization.pk %}" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-3 text-sm text-center">انصراف</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

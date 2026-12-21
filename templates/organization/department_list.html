@@ -1,0 +1,149 @@
+
+{% extends "base.html" %}
+
+{% block title %}واحدهای سازمانی | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="text-sm text-slate-400 mb-2">
+                <a href="{% url 'organization:list' %}" class="hover:text-blue-600">سازمان‌ها</a>
+                <span class="mx-1">/</span>
+                {{ organization.name }}
+            </div>
+            <h1 class="text-2xl font-bold text-slate-800">واحدهای سازمانی</h1>
+            <p class="text-sm text-slate-500 mt-2">
+                مدیریت دپارتمان‌ها و ساختار سلسله‌مراتبی {{ organization.name }}
+            </p>
+        </div>
+
+        <a href="{% url 'organization:department-create' organization.pk %}"
+           class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 text-sm text-center">
+            + ایجاد واحد سازمانی
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+            <p class="text-sm text-slate-500">کل واحدها</p>
+            <p class="text-2xl font-bold text-slate-800 mt-2">{{ department_total }}</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+            <p class="text-sm text-slate-500">واحدهای فعال</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-2">{{ department_active }}</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+            <p class="text-sm text-slate-500">واحدهای غیرفعال</p>
+            <p class="text-2xl font-bold text-slate-500 mt-2">{{ department_inactive }}</p>
+        </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <form method="get" class="flex flex-col sm:flex-row gap-3">
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="جست‌وجو بر اساس نام، شناسه، برند یا واحد بالادستی..."
+                class="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-100"
+            >
+            <button type="submit"
+                    class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-6 py-3 text-sm">
+                جست‌وجو
+            </button>
+            {% if search_query %}
+            <a href="{% url 'organization:department-list' organization.pk %}"
+               class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-3 text-sm text-center">
+                پاک کردن
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+            <h2 class="font-semibold text-slate-800">فهرست واحدها</h2>
+            <span class="text-xs text-slate-400">{{ page_obj.paginator.count }} نتیجه</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-5 py-4 font-medium">نام واحد</th>
+                        <th class="px-5 py-4 font-medium">شناسه</th>
+                        <th class="px-5 py-4 font-medium">برند</th>
+                        <th class="px-5 py-4 font-medium">واحد بالادستی</th>
+                        <th class="px-5 py-4 font-medium">وضعیت</th>
+                        <th class="px-5 py-4 font-medium">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for department in departments %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-5 py-4 font-semibold text-slate-800">
+                            {{ department.name }}
+                        </td>
+                        <td class="px-5 py-4 text-slate-500" dir="ltr">
+                            {{ department.code }}
+                        </td>
+                        <td class="px-5 py-4 text-slate-600">
+                            {{ department.brand.name|default:"عمومی" }}
+                        </td>
+                        <td class="px-5 py-4 text-slate-600">
+                            {{ department.parent.name|default:"واحد اصلی" }}
+                        </td>
+                        <td class="px-5 py-4">
+                            {% if department.is_active %}
+                            <span class="rounded-lg bg-emerald-50 text-emerald-700 px-3 py-1 text-xs">فعال</span>
+                            {% else %}
+                            <span class="rounded-lg bg-slate-100 text-slate-500 px-3 py-1 text-xs">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-3 whitespace-nowrap">
+                                <a href="{% url 'organization:department-edit' organization.pk department.pk %}"
+                                   class="text-blue-600 hover:text-blue-800">ویرایش</a>
+                                <a href="{% url 'organization:department-delete' organization.pk department.pk %}"
+                                   class="text-red-600 hover:text-red-800">غیرفعال‌سازی</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-5 py-14 text-center text-slate-500">
+                            {% if search_query %}
+                                واحدی با عبارت جست‌وجوشده پیدا نشد.
+                            {% else %}
+                                هنوز واحد سازمانی ثبت نشده است.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <div class="px-5 py-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-500">
+                صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+            </span>
+            <div class="flex gap-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}"
+                   class="rounded-lg border border-slate-200 px-3 py-2 text-xs">قبلی</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}"
+                   class="rounded-lg border border-slate-200 px-3 py-2 text-xs">بعدی</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

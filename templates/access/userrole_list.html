@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}تخصیص نقش کاربران | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">دسترسی کاربران</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                مدیریت نقش‌ها و محدوده دسترسی هر کاربر
+            </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'access:role_list' %}" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-amber-300">تعریف نقش‌ها</a>
+            <a href="{% url 'access:audit_list' %}" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-amber-300">سوابق اقدامات</a>
+        </div>
+        {% if can_add_userrole %}<a href="{% url 'access:userrole_create' %}"
+           class="inline-flex items-center justify-center rounded-xl bg-amber-700 px-5 py-3 text-sm font-semibold text-white hover:bg-amber-700">
+            تخصیص نقش جدید
+        </a>{% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">کل تخصیص‌ها</p>
+            <p class="mt-2 text-3xl font-bold text-slate-800">{{ total_assignments }}</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">تخصیص‌های فعال</p>
+            <p class="mt-2 text-3xl font-bold text-emerald-600">{{ active_assignments }}</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">دسترسی‌های معتبر در حال حاضر</p>
+            <p class="mt-2 text-3xl font-bold text-amber-700">{{ currently_valid_assignments }}</p>
+        </div>
+
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <form method="get" class="grid grid-cols-1 gap-3 md:grid-cols-4">
+
+            <input type="text"
+                   name="q"
+                   value="{{ search_query }}"
+                   placeholder="نام، ایمیل، نقش یا سازمان"
+                   class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-amber-600">
+
+            <select name="role"
+                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <option value="">همه نقش‌ها</option>
+                {% for role in roles %}
+                    <option value="{{ role.pk }}" {% if selected_role == role.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ role.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="status"
+                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <option value="">همه وضعیت‌ها</option>
+                <option value="active" {% if selected_status == "active" %}selected{% endif %}>فعال</option>
+                <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>غیرفعال</option>
+            </select>
+
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="flex-1 rounded-xl bg-slate-800 px-4 py-3 text-sm font-medium text-white hover:bg-slate-700">
+                    جست‌وجو
+                </button>
+
+                <a href="{% url 'access:userrole_list' %}"
+                   class="rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-600 hover:bg-slate-50">
+                    پاک‌کردن
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[1050px] text-right text-sm">
+
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-5 py-4 font-medium">کاربر</th>
+                        <th class="px-5 py-4 font-medium">نقش</th>
+                        <th class="px-5 py-4 font-medium">محدوده</th>
+                        <th class="px-5 py-4 font-medium">شروع اعتبار</th>
+                        <th class="px-5 py-4 font-medium">پایان اعتبار</th>
+                        <th class="px-5 py-4 font-medium">وضعیت</th>
+                        <th class="px-5 py-4 font-medium">عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+
+                    {% for assignment in assignments %}
+                    <tr class="hover:bg-slate-50">
+
+                        <td class="px-5 py-4">
+                            <div class="font-semibold text-slate-800">
+                                {{ assignment.user.get_full_name|default:assignment.user.email }}
+                            </div>
+                            <div class="mt-1 text-xs text-slate-400" dir="ltr">
+                                {{ assignment.user.email }}
+                            </div>
+                        </td>
+
+                        <td class="px-5 py-4 font-medium text-slate-700">
+                            {{ assignment.role.name }}
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-600">
+                            {% if assignment.role.scope == "global" %}
+                                کل سامانه
+                            {% elif assignment.role.scope == "organization" %}
+                                {{ assignment.organization|default:"—" }}
+                            {% elif assignment.role.scope == "brand" %}
+                                {{ assignment.brand|default:"—" }}
+                            {% elif assignment.role.scope == "department" %}
+                                {{ assignment.department|default:"—" }}
+                            {% endif %}
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-500">
+                            {{ assignment.valid_from|jalali_date:"Y/m/d H:i"|default:"بدون محدودیت" }}
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-500">
+                            {{ assignment.valid_until|jalali_date:"Y/m/d H:i"|default:"بدون محدودیت" }}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            {% if assignment.is_currently_valid %}
+                                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs text-emerald-700">معتبر در حال حاضر</span>
+                            {% elif not assignment.is_active %}
+                                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">غیرفعال‌شده</span>
+                            {% elif not assignment.role.is_active %}
+                                <span class="rounded-full bg-red-50 px-3 py-1 text-xs text-red-700">نقش غیرفعال</span>
+                            {% elif not assignment.user.is_active %}
+                                <span class="rounded-full bg-red-50 px-3 py-1 text-xs text-red-700">کاربر غیرفعال</span>
+                            {% elif assignment.valid_from and assignment.valid_from > now %}
+                                <span class="rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-700">شروع نشده</span>
+                            {% else %}
+                                <span class="rounded-full bg-red-50 px-3 py-1 text-xs text-red-700">منقضی یا محدوده غیرفعال</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-3">
+                                {% if can_change_userrole %}<a href="{% url 'access:userrole_update' assignment.pk %}"
+                                   class="font-medium text-amber-700 hover:text-amber-800">
+                                    ویرایش
+                                </a>{% endif %}
+
+                                {% if can_change_userrole and assignment.is_active %}
+                                    <a href="{% url 'access:userrole_delete' assignment.pk %}"
+                                       class="font-medium text-red-600 hover:text-red-800">
+                                        غیرفعال‌سازی
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-5 py-12 text-center text-slate-400">
+                            هنوز تخصیص نقشی ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+        {% include "includes/pagination.html" %}
+    </div>
+
+</div>
+{% endblock %}

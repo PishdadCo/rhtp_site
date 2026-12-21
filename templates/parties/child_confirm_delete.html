@@ -1,0 +1,32 @@
+
+{% extends "base.html" %}
+
+{% block title %}غیرفعال‌سازی اطلاعات | پیشداد{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl">
+    <div class="rounded-2xl border border-rose-200 bg-white p-6 sm:p-8">
+        <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <span class="text-2xl">!</span>
+        </div>
+
+        <h1 class="text-xl font-bold text-slate-800">غیرفعال‌سازی اطلاعات</h1>
+        <p class="mt-3 text-sm leading-7 text-slate-600">
+            آیا از غیرفعال‌سازی این مورد اطمینان داری؟
+        </p>
+        <p class="mt-2 text-sm text-slate-500">اطلاعات حذف نمی‌شود و سوابق آن در پرونده باقی می‌ماند.</p>
+
+        <form method="post" class="mt-7 flex flex-wrap justify-end gap-3">
+            {% csrf_token %}
+            <a href="{% url 'parties:party_detail' party.pk %}"
+               class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                انصراف
+            </a>
+            <button type="submit"
+                    class="rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white hover:bg-rose-700">
+                غیرفعال‌سازی
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

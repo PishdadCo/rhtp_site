@@ -1,0 +1,164 @@
+
+{% extends "base.html" %}
+
+{% block title %}طرف‌حساب‌ها | پنل پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">طرف‌حساب‌ها</h1>
+            <p class="mt-1 text-sm text-slate-500">مدیریت اشخاص، شرکت‌ها و اطلاعات ارتباطی آن‌ها</p>
+        </div>
+        {% if can_add_party %}
+        <a href="{% url 'parties:party_create' %}"
+           class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700 transition">
+            <span>+</span>
+            افزودن طرف‌حساب
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">کل طرف‌حساب‌ها</p>
+            <p class="mt-2 text-2xl font-bold text-slate-800">{{ total_count|default:0 }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">اشخاص حقیقی</p>
+            <p class="mt-2 text-2xl font-bold text-slate-800">{{ person_count|default:0 }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">اشخاص حقوقی</p>
+            <p class="mt-2 text-2xl font-bold text-slate-800">{{ company_count|default:0 }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">فعال</p>
+            <p class="mt-2 text-2xl font-bold text-emerald-600">{{ active_count|default:0 }}</p>
+        </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <form method="get" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="xl:col-span-2">
+                <label for="id_q" class="mb-2 block text-sm font-medium text-slate-700">جست‌وجو</label>
+                <input id="id_q" type="text" name="q" value="{{ search_query }}"
+                       placeholder="نام، کد ملی، شناسه ملی، شماره تماس..."
+                       class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100">
+            </div>
+
+            <div>
+                <label for="id_party_type" class="mb-2 block text-sm font-medium text-slate-700">نوع طرف‌حساب</label>
+                <select id="id_party_type" name="party_type"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-brand-500 focus:outline-none">
+                    <option value="">همه انواع</option>
+                    <option value="person" {% if selected_party_type == "person" %}selected{% endif %}>شخص حقیقی</option>
+                    <option value="company" {% if selected_party_type == "company" %}selected{% endif %}>شخص حقوقی</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="id_status" class="mb-2 block text-sm font-medium text-slate-700">وضعیت</label>
+                <select id="id_status" name="status"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-brand-500 focus:outline-none">
+                    <option value="">همه وضعیت‌ها</option>
+                    <option value="active" {% if selected_status == "active" %}selected{% endif %}>فعال</option>
+                    <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>غیرفعال</option>
+                    <option value="blocked" {% if selected_status == "blocked" %}selected{% endif %}>مسدود</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-2 xl:col-span-4 flex flex-wrap gap-2">
+                <button type="submit"
+                        class="rounded-xl bg-slate-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-700">
+                    اعمال فیلتر
+                </button>
+                <a href="{% url 'parties:party_list' %}"
+                   class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                    پاک‌کردن فیلترها
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="border-b border-slate-100 px-5 py-4">
+            <h2 class="font-semibold text-slate-800">فهرست طرف‌حساب‌ها</h2>
+        </div>
+
+        {% if parties %}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[760px] text-sm">
+                    <thead class="bg-slate-50 text-right text-slate-500">
+                        <tr>
+                            <th class="px-5 py-4 font-medium">نام / عنوان</th>
+                            <th class="px-5 py-4 font-medium">نوع</th>
+                            <th class="px-5 py-4 font-medium">وضعیت</th>
+                            <th class="px-5 py-4 font-medium">نقش‌ها</th>
+                            <th class="px-5 py-4 font-medium">اطلاعات تماس</th>
+                            <th class="px-5 py-4 font-medium">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for party in parties %}
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-5 py-4">
+                                    <a href="{% url 'parties:party_detail' party.pk %}"
+                                       class="font-semibold text-slate-800 hover:text-brand-600">
+                                        {{ party.display_name }}
+                                    </a>
+                                </td>
+                                <td class="px-5 py-4 text-slate-600">
+                                    {% if party.party_type == "person" %}
+                                        شخص حقیقی
+                                    {% else %}
+                                        شخص حقوقی
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-4">
+                                    {% if party.status == "active" %}
+                                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">فعال</span>
+                                    {% elif party.status == "inactive" %}
+                                        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">غیرفعال</span>
+                                    {% else %}
+                                        <span class="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">مسدود</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-4 text-slate-600">{{ party.roles_count|default:0 }}</td>
+                                <td class="px-5 py-4 text-slate-600">{{ party.contacts_count|default:0 }}</td>
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <a href="{% url 'parties:party_detail' party.pk %}"
+                                           class="font-medium text-brand-600 hover:text-brand-700">مشاهده</a>
+                                        {% if can_change_party %}
+                                        <a href="{% url 'parties:party_update' party.pk %}"
+                                           class="font-medium text-slate-600 hover:text-slate-900">ویرایش</a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="px-5 py-16 text-center">
+                <p class="font-medium text-slate-700">طرف‌حسابی پیدا نشد.</p>
+                <p class="mt-2 text-sm text-slate-500">می‌توانی اولین شخص یا شرکت را ثبت کنی.</p>
+                {% if can_add_party %}
+                <a href="{% url 'parties:party_create' %}"
+                   class="mt-5 inline-flex rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700">
+                    ثبت طرف‌حساب جدید
+                </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    {% if is_paginated %}
+        {% include "includes/pagination.html" %}
+    {% endif %}
+
+</div>
+{% endblock %}

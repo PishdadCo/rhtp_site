@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}مدیریت نقش‌ها | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">مدیریت نقش‌ها</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                تعریف نقش‌ها و تعیین مجوزهای دسترسی در سامانه
+            </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'access:userrole_list' %}" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-amber-300">تخصیص نقش به کاربران</a>
+            <a href="{% url 'access:audit_list' %}" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-amber-300">سوابق اقدامات</a>
+        </div>
+        {% if can_add_role %}<a href="{% url 'access:role_create' %}"
+           class="inline-flex items-center justify-center rounded-xl bg-amber-700 px-5 py-3 text-sm font-semibold text-white hover:bg-amber-700">
+            ایجاد نقش جدید
+        </a>{% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">کل نقش‌ها</p>
+            <p class="mt-2 text-3xl font-bold text-slate-800">{{ total_roles }}</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">نقش‌های فعال</p>
+            <p class="mt-2 text-3xl font-bold text-emerald-600">{{ active_roles }}</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">نقش‌های سیستمی</p>
+            <p class="mt-2 text-3xl font-bold text-amber-700">{{ system_roles }}</p>
+        </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <form method="get" class="grid grid-cols-1 gap-3 md:grid-cols-4">
+
+            <input type="text"
+                   name="q"
+                   value="{{ search_query }}"
+                   placeholder="جست‌وجوی نام یا شناسه نقش"
+                   class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-amber-600">
+
+            <select name="scope"
+                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <option value="">همه محدوده‌ها</option>
+                {% for value, label in scope_choices %}
+                    <option value="{{ value }}" {% if selected_scope == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="status"
+                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <option value="">همه وضعیت‌ها</option>
+                <option value="active" {% if selected_status == "active" %}selected{% endif %}>فعال</option>
+                <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>غیرفعال</option>
+            </select>
+
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="flex-1 rounded-xl bg-slate-800 px-4 py-3 text-sm font-medium text-white hover:bg-slate-700">
+                    جست‌وجو
+                </button>
+
+                <a href="{% url 'access:role_list' %}"
+                   class="rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-600 hover:bg-slate-50">
+                    پاک‌کردن
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[850px] text-right text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-5 py-4 font-medium">نام نقش</th>
+                        <th class="px-5 py-4 font-medium">شناسه</th>
+                        <th class="px-5 py-4 font-medium">محدوده</th>
+                        <th class="px-5 py-4 font-medium">تخصیص‌ها</th>
+                        <th class="px-5 py-4 font-medium">نوع</th>
+                        <th class="px-5 py-4 font-medium">وضعیت</th>
+                        <th class="px-5 py-4 font-medium">عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+                    {% for role in roles %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-5 py-4">
+                            <div class="font-semibold text-slate-800">{{ role.name }}</div>
+                            {% if role.description %}
+                                <div class="mt-1 max-w-xs truncate text-xs text-slate-400">
+                                    {{ role.description }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-500" dir="ltr">
+                            {{ role.code }}
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-600">
+                            {{ role.get_scope_display }}
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-600">
+                            {{ role.assignments_count }}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            {% if role.is_system %}
+                                <span class="rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-700">سیستمی</span>
+                            {% else %}
+                                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">سفارشی</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            {% if role.is_active %}
+                                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs text-emerald-700">فعال</span>
+                            {% else %}
+                                <span class="rounded-full bg-red-50 px-3 py-1 text-xs text-red-700">غیرفعال</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-3">
+                                {% if can_change_role %}<a href="{% url 'access:role_update' role.pk %}"
+                                   class="font-medium text-amber-700 hover:text-amber-800">
+                                    ویرایش
+                                </a>{% endif %}
+
+                                {% if can_change_role and not role.is_system and role.is_active %}
+                                    <a href="{% url 'access:role_delete' role.pk %}"
+                                       class="font-medium text-red-600 hover:text-red-800">
+                                        غیرفعال‌سازی
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-5 py-12 text-center text-slate-400">
+                            هنوز نقشی ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% include "includes/pagination.html" %}
+    </div>
+
+</div>
+{% endblock %}

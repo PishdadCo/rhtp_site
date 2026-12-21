@@ -1,0 +1,114 @@
+
+{% extends "base.html" %}
+
+{% block title %}برندهای {{ organization.name }} | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">مدیریت برندها</h1>
+            <p class="text-sm text-slate-500 mt-2">
+                سازمان: {{ organization.name }}
+            </p>
+        </div>
+
+        <a href="{% url 'organization:brand-create' organization.pk %}"
+           class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 text-sm">
+            + ایجاد برند جدید
+        </a>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-5 py-4 font-medium">برند</th>
+                        <th class="px-5 py-4 font-medium">کد</th>
+                        <th class="px-5 py-4 font-medium">وب‌سایت</th>
+                        <th class="px-5 py-4 font-medium">رنگ</th>
+                        <th class="px-5 py-4 font-medium">وضعیت</th>
+                        <th class="px-5 py-4 font-medium">عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+                    {% for brand in brands %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-5 py-4 font-medium text-slate-800">
+                            {{ brand.name }}
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-600">
+                            {{ brand.code|default:"—" }}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            {% if brand.website %}
+                            <a href="{{ brand.website }}" target="_blank" rel="noopener noreferrer"
+                               class="text-blue-600 hover:underline">
+                                مشاهده وب‌سایت
+                            </a>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            <span class="inline-block w-5 h-5 rounded border border-slate-200 align-middle"
+                                  style="background-color: {{ brand.color }};"></span>
+                            <span class="text-xs text-slate-500 mr-1">{{ brand.color|default:"—" }}</span>
+                        </td>
+
+                        <td class="px-5 py-4">
+                            {% if brand.is_active %}
+                            <span class="text-xs text-emerald-700 bg-emerald-50 rounded-lg px-3 py-1">فعال</span>
+                            {% else %}
+                            <span class="text-xs text-red-700 bg-red-50 rounded-lg px-3 py-1">غیرفعال</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-5 py-4 whitespace-nowrap">
+                            <a href="{% url 'organization:brand-edit' organization.pk brand.pk %}"
+                               class="text-blue-600 ml-3">ویرایش</a>
+
+                            <a href="{% url 'organization:brand-delete' organization.pk brand.pk %}"
+                               class="text-red-600">غیرفعال‌سازی</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-5 py-12 text-center text-slate-400">
+                            هنوز برندی برای این سازمان ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <div class="p-4 border-t border-slate-100 flex justify-center gap-4 text-sm">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="text-blue-600">صفحه قبل</a>
+            {% endif %}
+
+            <span class="text-slate-500">
+                صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="text-blue-600">صفحه بعد</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <a href="{% url 'organization:list' %}" class="text-sm text-slate-500 hover:text-blue-600">
+        بازگشت به فهرست سازمان‌ها
+    </a>
+
+</div>
+{% endblock %}

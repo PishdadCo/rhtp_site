@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block title %}جزئیات گزارش همگام‌سازی | پیشداد{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-5">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800">جزئیات گزارش همگام‌سازی</h1>
+        <p class="mt-1 text-sm text-slate-500">{{ log.integration.name }} · {{ log.entity_type }}</p>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5">
+        <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
+            <div><span class="text-slate-400">جهت انتقال:</span> {{ log.get_direction_display }}</div>
+            <div><span class="text-slate-400">وضعیت:</span> {{ log.get_status_display }}</div>
+            <div><span class="text-slate-400">شناسه خارجی:</span> <span dir="ltr">{{ log.external_id|default:"—" }}</span></div>
+            <div><span class="text-slate-400">رکوردهای پردازش‌شده:</span> {{ log.records_processed }}</div>
+            <div><span class="text-slate-400">رکوردهای ناموفق:</span> {{ log.records_failed }}</div>
+            <div><span class="text-slate-400">شروع:</span> {{ log.started_at|jalali_date:"Y/m/d H:i:s" }}</div>
+            <div><span class="text-slate-400">پایان:</span> {{ log.finished_at|jalali_date:"Y/m/d H:i:s"|default:"—" }}</div>
+        </div>
+    </div>
+
+    {% if log.error_message %}
+    <div class="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+        <h2 class="mb-2 font-bold">شرح خطا</h2>
+        {{ log.error_message }}
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 class="mb-3 font-bold">اطلاعات درخواست</h2>
+            <pre dir="ltr" class="overflow-x-auto rounded-lg bg-slate-950 p-4 text-xs leading-6 text-green-300">{{ safe_request_data|pprint }}</pre>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 class="mb-3 font-bold">اطلاعات پاسخ</h2>
+            <pre dir="ltr" class="overflow-x-auto rounded-lg bg-slate-950 p-4 text-xs leading-6 text-green-300">{{ safe_response_data|pprint }}</pre>
+        </div>
+    </div>
+
+    <a href="{% url 'integrations:sync_log_list' %}"
+       class="inline-block rounded-lg border border-slate-300 px-5 py-2 text-sm">بازگشت به گزارش‌ها</a>
+</div>
+{% endblock %}

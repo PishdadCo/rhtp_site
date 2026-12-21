@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+
+{% block title %}{% if object %}ویرایش پروفایل{% else %}تکمیل پروفایل{% endif %} | پیشداد{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+
+    <div>
+        <a href="{% url 'parties:party_detail' party.pk %}" class="text-sm text-slate-500 hover:text-brand-600">
+            ← بازگشت به پرونده {{ party.display_name }}
+        </a>
+        <h1 class="mt-3 text-2xl font-bold text-slate-800">
+            {% if party.party_type == "person" %}اطلاعات شخص حقیقی{% else %}اطلاعات شخص حقوقی{% endif %}
+        </h1>
+        <p class="mt-1 text-sm text-slate-500">{{ party.display_name }}</p>
+    </div>
+
+    <form method="post" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 space-y-5">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            {% if field.is_hidden %}
+                {{ field }}
+            {% else %}
+                <div>
+                    {% if field.field.widget.input_type == "checkbox" %}
+                        <label class="flex items-center gap-3 text-sm font-medium text-slate-700">
+                            {{ field }} {{ field.label }}
+                        </label>
+                    {% else %}
+                        <label for="{{ field.id_for_label }}" class="mb-2 block text-sm font-medium text-slate-700">
+                            {{ field.label }}
+                            {% if field.field.required %}<span class="text-rose-500">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                    {% endif %}
+
+                    {% if field.help_text %}<p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>{% endif %}
+                    {% for error in field.errors %}
+                        <p class="mt-1 text-xs text-rose-600">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <a href="{% url 'parties:party_detail' party.pk %}"
+               class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                انصراف
+            </a>
+            <button type="submit"
+                    class="rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700">
+                ذخیره پروفایل
+            </button>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

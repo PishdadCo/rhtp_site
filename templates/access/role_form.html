@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if object %}ویرایش نقش{% else %}ایجاد نقش{% endif %} | پیشداد
+{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-6">
+
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800">
+            {% if object %}ویرایش نقش{% else %}ایجاد نقش جدید{% endif %}
+        </h1>
+        <p class="mt-1 text-sm text-slate-500">
+            مشخصات نقش و مجوزهای موردنیاز آن را تعیین کن.
+        </p>
+    </div>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="mb-5 text-lg font-semibold text-slate-800">اطلاعات نقش</h2>
+            <p class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+                نقش با محدوده «کل سامانه» مجوزهای انتخاب‌شده را در همه سازمان‌ها و برندها اعمال می‌کند. برای نقش‌های اجرایی، محدوده سازمان، برند یا واحد را انتخاب کنید.
+            </p>
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                {% for field in form %}
+                    {% if field.name != "permissions" %}
+                    <div class="{% if field.name == 'description' %}md:col-span-2{% endif %}">
+                        <label for="{{ field.id_for_label }}"
+                               class="mb-2 block text-sm font-medium text-slate-700">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <div class="mb-4">
+                <h2 class="text-lg font-semibold text-slate-800">مجوزهای نقش</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    مجوزهای لازم را از فهرست انتخاب کن. برای انتخاب چند مورد از Ctrl استفاده کن. تغییر این فهرست روی تمام تخصیص‌های معتبر نقش اثر فوری دارد.
+                </p>
+            </div>
+
+            <label for="{{ form.permissions.id_for_label }}"
+                   class="mb-2 block text-sm font-medium text-slate-700">
+                {{ form.permissions.label }}
+            </label>
+
+            {{ form.permissions }}
+
+            {% if form.permissions.errors %}
+                <div class="mt-2 text-sm text-red-600">
+                    {{ form.permissions.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-3">
+            <a href="{% url 'access:role_list' %}"
+               class="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                انصراف
+            </a>
+
+            <button type="submit"
+                    class="rounded-xl bg-amber-700 px-6 py-3 text-sm font-semibold text-white hover:bg-amber-700">
+                ذخیره نقش
+            </button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

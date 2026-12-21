@@ -1,0 +1,146 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+
+    <title>ورود به سامانه | پیشداد</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body class="min-h-screen bg-slate-950 font-sans flex items-center justify-center p-4">
+
+    <div class="w-full max-w-5xl min-h-[580px] bg-white rounded-3xl overflow-hidden shadow-2xl grid lg:grid-cols-2">
+
+        <div class="hidden lg:flex flex-col justify-between bg-slate-900 text-white p-12 relative overflow-hidden">
+
+            <div class="absolute w-80 h-80 rounded-full bg-blue-600/20 blur-3xl -top-20 -right-20"></div>
+            <div class="absolute w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl -bottom-20 -left-20"></div>
+
+            <div class="relative z-10 flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-xl font-bold">
+                    پ
+                </div>
+                <div>
+                    <div class="text-xl font-bold">پیشداد</div>
+                    <div class="text-xs text-slate-400 mt-1">سامانه مدیریت یکپارچه</div>
+                </div>
+            </div>
+
+            <div class="relative z-10">
+                <div class="w-16 h-1 bg-blue-500 rounded-full mb-8"></div>
+
+                <h1 class="text-3xl font-bold leading-relaxed">
+                    مدیریت هوشمند،
+                    <br>
+                    تصمیم‌گیری دقیق‌تر
+                </h1>
+
+                <p class="text-slate-400 leading-8 mt-6 text-sm max-w-sm">
+                    محیط یکپارچه مدیریت سازمان، منابع انسانی، ارتباط با مشتریان،
+                    پروژه‌ها و امور مالی در گروه پیشداد.
+                </p>
+            </div>
+
+            <div class="relative z-10 text-xs text-slate-500">
+                Pishdad Technology Group
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center p-6 sm:p-12">
+
+            <div class="w-full max-w-sm">
+
+                <div class="lg:hidden flex items-center gap-3 mb-10">
+                    <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xl">
+                        پ
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-900">پیشداد</div>
+                        <div class="text-xs text-slate-400">سامانه مدیریت یکپارچه</div>
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900">خوش آمدید</h2>
+                    <p class="text-sm text-slate-500 mt-3">
+                        برای ورود به حساب کاربری خود اطلاعات را وارد کنید.
+                    </p>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" class="space-y-5">
+                    {% csrf_token %}
+
+                    <div>
+                        <label for="{{ form.username.id_for_label }}"
+                               class="block text-sm font-medium text-slate-700 mb-2">
+                            آدرس ایمیل
+                        </label>
+
+                        {{ form.username }}
+
+                        {% for error in form.username.errors %}
+                            <p class="text-xs text-red-600 mt-2">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.password.id_for_label }}"
+                               class="block text-sm font-medium text-slate-700 mb-2">
+                            رمز عبور
+                        </label>
+
+                        {{ form.password }}
+
+                        {% for error in form.password.errors %}
+                            <p class="text-xs text-red-600 mt-2">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    <button type="submit"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-3.5 font-semibold transition-colors">
+                        ورود به سامانه
+                    </button>
+                </form>
+
+                <div class="mt-8 text-center text-xs text-slate-400">
+                    دسترسی به این سامانه فقط برای کاربران مجاز امکان‌پذیر است.
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

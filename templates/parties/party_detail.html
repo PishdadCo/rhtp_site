@@ -1,0 +1,369 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ party.display_name }} | پرونده طرف‌حساب{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div>
+            <a href="{% url 'parties:party_list' %}" class="text-sm text-slate-500 hover:text-brand-600">
+                ← بازگشت به طرف‌حساب‌ها
+            </a>
+            <div class="mt-3 flex flex-wrap items-center gap-3">
+                <h1 class="text-2xl font-bold text-slate-800">{{ party.display_name }}</h1>
+                {% if party.party_type == "person" %}
+                    <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">شخص حقیقی</span>
+                {% else %}
+                    <span class="rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-700">شخص حقوقی</span>
+                {% endif %}
+
+                {% if party.status == "active" %}
+                    <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">فعال</span>
+                {% elif party.status == "inactive" %}
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">غیرفعال</span>
+                {% else %}
+                    <span class="rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">مسدود</span>
+                {% endif %}
+            </div>
+            <p class="mt-2 text-sm text-slate-500">پرونده اطلاعات پایه و ارتباطات طرف‌حساب در سامانه پیشداد</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            {% if can_change_party %}
+            <a href="{% url 'parties:party_update' party.pk %}"
+               class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                ویرایش پرونده
+            </a>
+            {% endif %}
+            {% if can_delete_party and party.status != "inactive" %}
+                <a href="{% url 'parties:party_delete' party.pk %}"
+                   class="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50">
+                    غیرفعال‌سازی پرونده
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="rounded-2xl border border-blue-100 bg-blue-50/50 p-5 space-y-3">
+        <div>
+            <h2 class="font-semibold text-slate-800">قدم بعدی برای تکمیل این پرونده</h2>
+            <p class="mt-1 text-sm text-slate-600">پرونده مرکزی ساخته شده است؛ هر موردی که لازم داری می‌توانی همین‌جا تکمیل کنی. لازم نیست همه مراحل را اجباری انجام بدهی.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            {% if can_add_contactpoint and active_contact_count == 0 %}<a href="{% url 'parties:contact_create' party.pk %}" class="rounded-lg bg-white border border-slate-200 px-3 py-2 text-sm text-slate-700">+ ثبت شماره یا ایمیل</a>{% endif %}
+            {% if can_add_partyrole and active_role_count == 0 %}<a href="{% url 'parties:role_create' party.pk %}" class="rounded-lg bg-white border border-slate-200 px-3 py-2 text-sm text-slate-700">+ تعیین نقش تجاری</a>{% endif %}
+            {% if can_add_partyrelationship %}<a href="{% url 'parties:relationship_create' party.pk %}" class="rounded-lg bg-white border border-slate-200 px-3 py-2 text-sm text-slate-700">+ ثبت رابطه سازمانی / شخص مرتبط</a>{% endif %}
+            {% if party.party_type == "company" %}<span class="rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs text-slate-500">برای شرکت، شخص رابط را از بخش روابط اضافه کن.</span>{% endif %}
+        </div>
+    </section>
+
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">نقش‌ها</p>
+            <p class="mt-2 text-2xl font-bold text-slate-800">{{ roles|length }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">اطلاعات تماس</p>
+            <p class="mt-2 text-2xl font-bold text-slate-800">{{ contact_points|length }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">نشانی‌ها</p>
+            <p class="mt-2 text-2xl font-bold text-slate-800">{{ addresses|length }}</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">روابط</p>
+            <p class="mt-2 text-2xl font-bold text-slate-800">{{ relationships|length }}</p>
+        </div>
+    </div>
+
+    <!-- Basic Information -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <h2 class="font-semibold text-slate-800">اطلاعات پایه</h2>
+            {% if can_change_party %}<a href="{% url 'parties:party_update' party.pk %}" class="text-sm font-medium text-brand-600 hover:text-brand-700">ویرایش</a>{% endif %}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 p-5">
+            <div>
+                <p class="text-xs text-slate-400">نام نمایشی</p>
+                <p class="mt-1 font-medium text-slate-800">{{ party.display_name }}</p>
+            </div>
+            <div>
+                <p class="text-xs text-slate-400">نوع طرف‌حساب</p>
+                <p class="mt-1 font-medium text-slate-800">{{ party.get_party_type_display }}</p>
+            </div>
+            <div>
+                <p class="text-xs text-slate-400">وضعیت</p>
+                <p class="mt-1 font-medium text-slate-800">{{ party.get_status_display }}</p>
+            </div>
+            <div>
+                <p class="text-xs text-slate-400">تاریخ ایجاد پرونده</p>
+                <p class="mt-1 font-medium text-slate-800">{{ party.created_at|jalali_date:"Y/m/d - H:i" }}</p>
+            </div>
+            <div class="sm:col-span-2">
+                <p class="text-xs text-slate-400">توضیحات</p>
+                <p class="mt-1 whitespace-pre-line text-sm text-slate-700">{{ party.notes|default:"—" }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Person Profile -->
+    {% if party.party_type == "person" %}
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h2 class="font-semibold text-slate-800">پروفایل شخص حقیقی</h2>
+                {% if person_profile and can_change_personprofile %}
+                    <a href="{% url 'parties:person_profile_update' party.pk %}" class="text-sm font-medium text-brand-600">ویرایش پروفایل</a>
+                {% elif not person_profile and can_add_personprofile %}
+                    <a href="{% url 'parties:person_profile_create' party.pk %}" class="text-sm font-medium text-brand-600">تکمیل پروفایل</a>
+                {% endif %}
+            </div>
+
+            {% if person_profile %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 p-5">
+                    <div>
+                        <p class="text-xs text-slate-400">نام</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ person_profile.first_name|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400">نام خانوادگی</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ person_profile.last_name|default:"—" }}</p>
+                    </div>
+                    {% if can_view_personal_identifiers %}
+                    <div>
+                        <p class="text-xs text-slate-400">کد ملی</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ person_profile.national_id|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400">تاریخ تولد</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ person_profile.birth_date|jalali_date:"Y/m/d"|default:"—" }}</p>
+                    </div>
+                    {% endif %}
+                    {% if can_view_personal_identifiers %}
+                    <div class="sm:col-span-2">
+                        <p class="text-xs text-slate-400">حساب کاربری متصل</p>
+                        <p class="mt-1 font-medium text-slate-800">
+                            {% if person_profile.user %}{{ person_profile.user }}{% else %}متصل نیست{% endif %}
+                        </p>
+                        {% if can_create_account %}
+                            <a href="{% url 'parties:person_account_create' party.pk %}" class="mt-3 inline-flex rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-200">ایجاد حساب کاربری و تخصیص نقش</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="p-6 text-sm text-slate-500">هنوز پروفایل شخص برای این پرونده تکمیل نشده است.</div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <!-- Company Profile -->
+    {% if party.party_type == "company" %}
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h2 class="font-semibold text-slate-800">پروفایل شخص حقوقی</h2>
+                {% if company_profile and can_change_companyprofile %}
+                    <a href="{% url 'parties:company_profile_update' party.pk %}" class="text-sm font-medium text-brand-600">ویرایش پروفایل</a>
+                {% elif not company_profile and can_add_companyprofile %}
+                    <a href="{% url 'parties:company_profile_create' party.pk %}" class="text-sm font-medium text-brand-600">تکمیل پروفایل</a>
+                {% endif %}
+            </div>
+
+            {% if company_profile %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 p-5">
+                    <div>
+                        <p class="text-xs text-slate-400">نام حقوقی</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ company_profile.legal_name|default:"—" }}</p>
+                    </div>
+                    {% if can_view_personal_identifiers %}
+                    <div>
+                        <p class="text-xs text-slate-400">شناسه ملی</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ company_profile.national_id|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400">شماره ثبت</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ company_profile.registration_number|default:"—" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400">کد اقتصادی</p>
+                        <p class="mt-1 font-medium text-slate-800">{{ company_profile.economic_code|default:"—" }}</p>
+                    </div>
+                    {% endif %}
+                    <div class="sm:col-span-2">
+                        <p class="text-xs text-slate-400">وب‌سایت</p>
+                        {% if company_profile.website %}
+                            <a href="{{ company_profile.website }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-brand-600 hover:underline" dir="ltr">
+                                {{ company_profile.website }}
+                            </a>
+                        {% else %}
+                            <p class="mt-1 text-slate-800">—</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="p-6 text-sm text-slate-500">هنوز پروفایل شرکت برای این پرونده تکمیل نشده است.</div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <!-- Roles -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div>
+                <h2 class="font-semibold text-slate-800">نقش‌های طرف‌حساب</h2>
+                <p class="mt-1 text-xs text-slate-400">مانند مشتری، تأمین‌کننده، شریک یا پیمانکار</p>
+            </div>
+            {% if can_add_partyrole %}<a href="{% url 'parties:role_create' party.pk %}" class="rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-100">افزودن نقش</a>{% endif %}
+        </div>
+        {% if roles %}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[600px] text-sm">
+                    <thead class="bg-slate-50 text-right text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3 font-medium">نقش</th>
+                            <th class="px-5 py-3 font-medium">سازمان</th>
+                            <th class="px-5 py-3 font-medium">برند</th>
+                            <th class="px-5 py-3 font-medium">وضعیت</th>
+                            <th class="px-5 py-3 font-medium">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for item in roles %}
+                            <tr>
+                                <td class="px-5 py-3">{{ item.get_role_display }}</td>
+                                <td class="px-5 py-3">{{ item.organization|default:"همه" }}</td>
+                                <td class="px-5 py-3">{{ item.brand|default:"—" }}</td>
+                                <td class="px-5 py-3">{% if item.is_active %}فعال{% else %}غیرفعال{% endif %}</td>
+                                <td class="px-5 py-3">
+                                    <div class="flex gap-3">
+                                        {% if can_change_partyrole %}<a class="text-brand-600" href="{% url 'parties:role_update' party.pk item.pk %}">ویرایش</a>{% endif %}
+                                        {% if can_delete_partyrole %}<a class="text-rose-600" href="{% url 'parties:role_delete' party.pk item.pk %}">حذف</a>{% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="p-5 text-sm text-slate-500">هنوز نقشی ثبت نشده است.</p>
+        {% endif %}
+    </section>
+
+    <!-- Contact Points -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div>
+                <h2 class="font-semibold text-slate-800">اطلاعات تماس</h2>
+                <p class="mt-1 text-xs text-slate-400">شماره همراه، تلفن، ایمیل و وب‌سایت</p>
+            </div>
+            {% if can_add_contactpoint %}<a href="{% url 'parties:contact_create' party.pk %}" class="rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-100">افزودن راه ارتباطی</a>{% endif %}
+        </div>
+        {% if contact_points %}
+            <div class="divide-y divide-slate-100">
+                {% for item in contact_points %}
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-4">
+                        <div>
+                            <p class="font-medium text-slate-800">{{ item.value }}</p>
+                            <p class="mt-1 text-xs text-slate-500">
+                                {{ item.get_contact_type_display }}
+                                {% if item.label %} · {{ item.label }}{% endif %}
+                                {% if item.is_primary %} · راه ارتباطی اصلی{% endif %}
+                                {% if item.is_verified %} · تأییدشده{% endif %}
+                                · {% if item.is_active %}فعال{% else %}غیرفعال{% endif %}
+                            </p>
+                        </div>
+                        <div class="flex gap-3 text-sm">
+                            {% if can_change_contactpoint %}<a href="{% url 'parties:contact_update' party.pk item.pk %}" class="text-brand-600">ویرایش</a>{% endif %}
+                            {% if can_delete_contactpoint %}<a href="{% url 'parties:contact_delete' party.pk item.pk %}" class="text-rose-600">حذف</a>{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="p-5 text-sm text-slate-500">اطلاعات تماسی ثبت نشده است.</p>
+        {% endif %}
+    </section>
+
+    <!-- Addresses -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div>
+                <h2 class="font-semibold text-slate-800">نشانی‌ها</h2>
+                <p class="mt-1 text-xs text-slate-400">نشانی محل سکونت، دفتر، صورتحساب یا ارسال</p>
+            </div>
+            {% if can_add_address %}<a href="{% url 'parties:address_create' party.pk %}" class="rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-100">افزودن نشانی</a>{% endif %}
+        </div>
+        {% if addresses %}
+            <div class="divide-y divide-slate-100">
+                {% for item in addresses %}
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 px-5 py-4">
+                        <div>
+                            <p class="font-medium text-slate-800">
+                                {{ item.title|default:item.get_address_type_display }}
+                                {% if item.is_primary %}<span class="mr-2 text-xs text-emerald-600">نشانی اصلی</span>{% endif %}
+                                {% if not item.is_active %}<span class="mr-2 text-xs text-slate-400">غیرفعال</span>{% endif %}
+                            </p>
+                            <p class="mt-1 text-sm text-slate-600">{{ item.province }}، {{ item.city }}</p>
+                            <p class="mt-1 text-sm leading-7 text-slate-600">{{ item.address }}</p>
+                            {% if item.postal_code %}<p class="mt-1 text-xs text-slate-400">کد پستی: {{ item.postal_code }}</p>{% endif %}
+                        </div>
+                        <div class="flex gap-3 text-sm">
+                            {% if can_change_address %}<a href="{% url 'parties:address_update' party.pk item.pk %}" class="text-brand-600">ویرایش</a>{% endif %}
+                            {% if can_delete_address %}<a href="{% url 'parties:address_delete' party.pk item.pk %}" class="text-rose-600">حذف</a>{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="p-5 text-sm text-slate-500">نشانی‌ای ثبت نشده است.</p>
+        {% endif %}
+    </section>
+
+    <!-- Relationships -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div>
+                <h2 class="font-semibold text-slate-800">روابط سازمانی و حرفه‌ای</h2>
+                <p class="mt-1 text-xs text-slate-400">ارتباط با اشخاص، سازمان‌ها یا برندها</p>
+            </div>
+            {% if can_add_partyrelationship %}<a href="{% url 'parties:relationship_create' party.pk %}" class="rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-100">افزودن رابطه</a>{% endif %}
+        </div>
+        {% if relationships %}
+            <div class="divide-y divide-slate-100">
+                {% for item in relationships %}
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-4">
+                        <div>
+                            <p class="font-medium text-slate-800">{{ item.get_relationship_type_display }}</p>
+                            <p class="mt-1 text-sm text-slate-600">
+                                {% if item.related_party %}
+                                    {{ item.related_party.display_name }}
+                                {% elif item.organization %}
+                                    {{ item.organization.name }}
+                                {% elif item.brand %}
+                                    {{ item.brand.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </p>
+                            {% if item.title %}<p class="mt-1 text-xs text-slate-400">{{ item.title }}</p>{% endif %}
+                            <p class="mt-1 text-xs text-slate-400">
+                                {% if item.is_active %}فعال{% else %}غیرفعال{% endif %}
+                                {% if item.is_primary %} · رابطه اصلی{% endif %}
+                            </p>
+                        </div>
+                        <div class="flex gap-3 text-sm">
+                            {% if can_change_partyrelationship %}<a href="{% url 'parties:relationship_update' party.pk item.pk %}" class="text-brand-600">ویرایش</a>{% endif %}
+                            {% if can_delete_partyrelationship %}<a href="{% url 'parties:relationship_delete' party.pk item.pk %}" class="text-rose-600">حذف</a>{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="p-5 text-sm text-slate-500">رابطه‌ای ثبت نشده است.</p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

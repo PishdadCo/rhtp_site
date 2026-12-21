@@ -1,0 +1,167 @@
+
+{% extends "base.html" %}
+
+{% block title %}یکپارچه‌سازی‌ها | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">یکپارچه‌سازی‌ها</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                مدیریت اتصال سامانه‌های خارجی و تبادل داده
+            </p>
+        </div>
+
+        {% if can_add_integration %}<a href="{% url 'integrations:integration_create' %}"
+           class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">
+            ایجاد اتصال جدید
+        </a>{% endif %}
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+        <a href="{% url 'integrations:integration_list' %}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:border-amber-300">همه اتصال‌ها</a>
+        {% if can_add_integration %}<a href="{% url 'integrations:integration_create' %}" class="rounded-lg bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100">تعریف اتصال جدید</a>{% endif %}
+        {% if can_view_webhooks %}<a href="{% url 'integrations:webhook_event_list' %}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:border-amber-300">رویدادهای دریافتی</a>{% endif %}
+        {% if can_view_sync_logs %}<a href="{% url 'integrations:sync_log_list' %}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:border-amber-300">گزارش همگام‌سازی</a>{% endif %}
+        {% if can_view_external_references %}<a href="{% url 'integrations:external_reference_list' %}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:border-amber-300">ارجاع‌های خارجی</a>{% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">کل اتصال‌ها</p>
+            <p class="mt-2 text-3xl font-bold text-slate-800">{{ total_integrations }}</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">اتصال‌های فعال</p>
+            <p class="mt-2 text-3xl font-bold text-green-600">{{ active_integrations }}</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">اتصال‌های غیرفعال</p>
+            <p class="mt-2 text-3xl font-bold text-slate-600">{{ inactive_integrations }}</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">اتصال‌های دارای خطا</p>
+            <p class="mt-2 text-3xl font-bold text-red-600">{{ error_integrations }}</p>
+        </div>
+    </div>
+
+    {% if can_view_webhooks %}<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">رویدادهای در انتظار پردازش</p>
+            <p class="mt-2 text-2xl font-bold text-amber-600">{{ pending_events }}</p>
+            <a href="{% url 'integrations:webhook_event_list' %}"
+               class="mt-3 inline-block text-sm text-amber-700 hover:underline">
+                مشاهده رویدادها
+            </a>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">رویدادهای ناموفق</p>
+            <p class="mt-2 text-2xl font-bold text-red-600">{{ failed_events }}</p>
+            <a href="{% url 'integrations:webhook_event_list' %}?status=failed"
+               class="mt-3 inline-block text-sm text-amber-700 hover:underline">
+                مشاهده خطاها
+            </a>
+        </div>
+    </div>{% endif %}
+
+    <div class="rounded-xl border border-slate-200 bg-white">
+        <div class="flex items-center justify-between border-b border-slate-100 p-5">
+            <h2 class="font-bold text-slate-800">آخرین اتصال‌ها</h2>
+            <a href="{% url 'integrations:integration_list' %}"
+               class="text-sm text-amber-700 hover:underline">مشاهده همه</a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="p-3 text-right">نام اتصال</th>
+                        <th class="p-3 text-right">سامانه خارجی</th>
+                        <th class="p-3 text-right">سازمان</th>
+                        <th class="p-3 text-right">وضعیت</th>
+                        <th class="p-3 text-right">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in recent_integrations %}
+                    <tr>
+                        <td class="p-3 font-medium">{{ item.name }}</td>
+                        <td class="p-3">{{ item.system_name }}</td>
+                        <td class="p-3">{{ item.organization.name }}</td>
+                        <td class="p-3">
+                            {% if item.status == "active" %}
+                                <span class="rounded-full bg-green-50 px-2 py-1 text-xs text-green-700">فعال</span>
+                            {% elif item.status == "error" %}
+                                <span class="rounded-full bg-red-50 px-2 py-1 text-xs text-red-700">دارای خطا</span>
+                            {% else %}
+                                <span class="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-3">
+                            <a href="{% url 'integrations:integration_detail' item.pk %}"
+                               class="text-amber-700 hover:underline">جزئیات</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="p-6 text-center text-slate-400">
+                            هنوز اتصالی ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+
+        {% if can_view_webhooks %}<div class="rounded-xl border border-slate-200 bg-white">
+            <div class="border-b border-slate-100 p-5">
+                <h2 class="font-bold text-slate-800">آخرین رویدادهای دریافتی</h2>
+            </div>
+            <div class="divide-y divide-slate-100">
+                {% for event in recent_events %}
+                <a href="{% url 'integrations:webhook_event_detail' event.pk %}"
+                   class="block p-4 hover:bg-slate-50">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="font-medium text-slate-700">{{ event.event_type }}</span>
+                        <span class="text-xs text-slate-400">{{ event.get_status_display }}</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">{{ event.integration.name }}</p>
+                </a>
+                {% empty %}
+                <p class="p-5 text-sm text-slate-400">رویدادی ثبت نشده است.</p>
+                {% endfor %}
+            </div>
+        </div>{% endif %}
+
+        {% if can_view_sync_logs %}<div class="rounded-xl border border-slate-200 bg-white">
+            <div class="border-b border-slate-100 p-5">
+                <h2 class="font-bold text-slate-800">آخرین گزارش‌های همگام‌سازی</h2>
+            </div>
+            <div class="divide-y divide-slate-100">
+                {% for log in recent_sync_logs %}
+                <a href="{% url 'integrations:sync_log_detail' log.pk %}"
+                   class="block p-4 hover:bg-slate-50">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="font-medium text-slate-700">{{ log.entity_type }}</span>
+                        <span class="text-xs text-slate-400">{{ log.get_status_display }}</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">{{ log.integration.name }}</p>
+                </a>
+                {% empty %}
+                <p class="p-5 text-sm text-slate-400">گزارشی ثبت نشده است.</p>
+                {% endfor %}
+            </div>
+        </div>{% endif %}
+
+    </div>
+</div>
+{% endblock %}

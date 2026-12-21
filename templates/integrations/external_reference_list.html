@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}شناسه‌های متناظر | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">شناسه‌های متناظر</h1>
+            <p class="mt-1 text-sm text-slate-500">ارتباط رکوردهای داخلی با شناسه‌های سامانه‌های خارجی</p>
+        </div>
+        {% if can_add_reference %}<a href="{% url 'integrations:external_reference_create' %}" class="rounded-lg bg-amber-600 px-4 py-2 text-sm text-white">ثبت شناسه جدید</a>{% endif %}
+    </div>
+
+    <form method="get" class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-4">
+        <input name="q" value="{{ search_query }}" placeholder="جست‌وجوی شناسه یا مدل..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <select name="integration" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="">همه اتصال‌ها</option>
+            {% for item in integrations %}<option value="{{ item.pk }}" {% if selected_integration == item.pk|stringformat:"s" %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+        </select>
+        <select name="status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="active" {% if selected_status == "active" %}selected{% endif %}>فقط فعال</option>
+            <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>فقط غیرفعال</option>
+            <option value="all" {% if selected_status == "all" %}selected{% endif %}>همه</option>
+        </select>
+        <button class="rounded-lg bg-slate-800 px-4 py-2 text-sm text-white">جست‌وجو</button>
+    </form>
+
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500"><tr>
+                    <th class="p-4 text-right">اتصال</th><th class="p-4 text-right">نوع موجودیت</th><th class="p-4 text-right">شناسه خارجی</th><th class="p-4 text-right">مدل داخلی</th><th class="p-4 text-right">شناسه داخلی</th><th class="p-4 text-right">وضعیت</th><th class="p-4 text-right">آخرین تغییر خارجی</th><th class="p-4 text-right">عملیات</th>
+                </tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in references %}<tr>
+                        <td class="p-4">{{ item.integration.name }}</td>
+                        <td class="p-4">{{ item.entity_type }}</td>
+                        <td class="p-4 font-mono" dir="ltr">{{ item.external_id }}</td>
+                        <td class="p-4" dir="ltr">{{ item.local_app }}.{{ item.local_model }}</td>
+                        <td class="p-4 font-mono" dir="ltr">{{ item.local_object_id }}</td>
+                        <td class="p-4">{% if item.is_active %}<span class="text-emerald-700">فعال</span>{% else %}<span class="text-slate-500">غیرفعال</span>{% endif %}</td>
+                        <td class="p-4">{{ item.external_updated_at|jalali_date:"Y/m/d H:i"|default:"—" }}</td>
+                        <td class="p-4">
+                            {% if item.is_active %}
+                                {% if item.can_change %}<a href="{% url 'integrations:external_reference_update' item.pk %}" class="text-amber-700 hover:underline">ویرایش</a>{% endif %}
+                                {% if item.can_delete %}<form method="post" action="{% url 'integrations:external_reference_delete' item.pk %}" class="mt-1" onsubmit="return confirm('این شناسه متناظر غیرفعال شود؟');">{% csrf_token %}<button class="text-xs text-red-600 hover:underline">غیرفعال‌سازی</button></form>{% endif %}
+                            {% elif item.can_change %}
+                                <form method="post" action="{% url 'integrations:external_reference_restore' item.pk %}" onsubmit="return confirm('این شناسه متناظر بازیابی شود؟');">{% csrf_token %}<button class="text-emerald-700 hover:underline">بازیابی</button></form>
+                            {% else %}<span class="text-slate-400">—</span>{% endif %}
+                        </td>
+                    </tr>{% empty %}<tr><td colspan="8" class="p-8 text-center text-slate-400">شناسه متناظری ثبت نشده است.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

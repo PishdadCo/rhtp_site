@@ -1,0 +1,226 @@
+
+{% extends "base.html" %}
+
+{% block title %}سازمان‌ها | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">سازمان‌ها</h1>
+            <p class="text-sm text-slate-500 mt-2">
+                مدیریت سازمان‌ها و ساختار حقوقی مجموعه پیشداد
+            </p>
+        </div>
+
+        <a href="{% url 'organization:create' %}"
+           class="inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 text-sm font-medium transition">
+            <span class="ml-2">+</span>
+            ایجاد سازمان جدید
+        </a>
+    </div>
+
+    <!-- Statistics -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+            <p class="text-sm text-slate-500">کل سازمان‌ها</p>
+            <p class="text-2xl font-bold text-slate-800 mt-2">
+                {{ organization_total }}
+            </p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+            <p class="text-sm text-slate-500">سازمان‌های فعال</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-2">
+                {{ organization_active }}
+            </p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+            <p class="text-sm text-slate-500">سازمان‌های غیرفعال</p>
+            <p class="text-2xl font-bold text-slate-500 mt-2">
+                {{ organization_inactive }}
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Search -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5">
+        <form method="get" class="flex flex-col sm:flex-row gap-3">
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="جست‌وجو بر اساس نام، شناسه ملی یا شماره ثبت..."
+                class="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+
+            <button type="submit"
+                    class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-6 py-3 text-sm">
+                جست‌وجو
+            </button>
+
+            {% if search_query %}
+            <a href="{% url 'organization:list' %}"
+               class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-3 text-sm text-center">
+                پاک کردن
+            </a>
+            {% endif %}
+
+        </form>
+    </div>
+
+    <!-- Organization Table -->
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-semibold text-slate-800">فهرست سازمان‌ها</h2>
+
+            <span class="text-xs text-slate-400">
+                {{ page_obj.paginator.count }} نتیجه
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-5 py-4 font-medium">نام سازمان</th>
+                        <th class="px-5 py-4 font-medium">شناسه ملی</th>
+                        <th class="px-5 py-4 font-medium">شماره ثبت</th>
+                        <th class="px-5 py-4 font-medium">وضعیت</th>
+                        <th class="px-5 py-4 font-medium">عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+
+                    {% for organization in organizations %}
+                    <tr class="hover:bg-slate-50 transition">
+
+                        <td class="px-5 py-4">
+                            <div class="font-semibold text-slate-800">
+                                {{ organization.name }}
+                            </div>
+
+                            {% if organization.legal_name %}
+                            <div class="text-xs text-slate-400 mt-1">
+                                {{ organization.legal_name }}
+                            </div>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-600">
+                            {{ organization.national_id|default:"—" }}
+                        </td>
+
+                        <td class="px-5 py-4 text-slate-600">
+                            {{ organization.registration_number|default:"—" }}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            {% if organization.is_active %}
+                            <span class="inline-flex items-center rounded-lg bg-emerald-50 text-emerald-700 px-3 py-1 text-xs">
+                                فعال
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center rounded-lg bg-slate-100 text-slate-500 px-3 py-1 text-xs">
+                                غیرفعال
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-3 whitespace-nowrap">
+
+                                <a href="{% url 'organization:brand-list' organization.pk %}"
+                                   class="text-emerald-600 hover:text-emerald-800">
+                                    برندها
+                                </a>
+                                <a href="{% url 'organization:department-list' organization.pk %}"
+                                   class="text-violet-600 hover:text-violet-800">
+                                    واحدها
+                                </a>
+                                
+                                <a href="{% url 'organization:position-list' organization.pk %}"
+                                   class="text-amber-600 hover:text-amber-800">
+                                    سمت‌ها
+                                </a>
+
+                                <a href="{% url 'organization:edit' organization.pk %}"
+                                   class="text-blue-600 hover:text-blue-800">
+                                    ویرایش
+                                </a>
+
+                                <a href="{% url 'organization:delete' organization.pk %}"
+                                   class="text-red-600 hover:text-red-800">
+                                    غیرفعال‌سازی
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-5 py-16 text-center">
+                            <p class="text-slate-500 font-medium">
+                                {% if search_query %}
+                                    سازمانی با این مشخصات پیدا نشد.
+                                {% else %}
+                                    هنوز سازمانی ثبت نشده است.
+                                {% endif %}
+                            </p>
+
+                            {% if not search_query %}
+                            <p class="text-xs text-slate-400 mt-2">
+                                برای شروع، اولین سازمان را ایجاد کنید.
+                            </p>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="px-5 py-4 border-t border-slate-100 flex items-center justify-between">
+
+            <span class="text-xs text-slate-500">
+                صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+            </span>
+
+            <div class="flex items-center gap-2">
+
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}"
+                   class="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50">
+                    قبلی
+                </a>
+                {% endif %}
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}"
+                   class="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50">
+                    بعدی
+                </a>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}
