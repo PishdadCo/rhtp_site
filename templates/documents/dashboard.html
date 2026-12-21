@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+
+{% block title %}مدیریت اسناد | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">مدیریت اسناد</h1>
+            <p class="mt-1 text-sm text-slate-500">مرکز مدیریت و بایگانی مستندات سازمان</p>
+        </div>
+
+        <div class="flex gap-2">
+            <a href="{% url 'documents:categories' %}"
+               class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50">
+                دسته‌بندی‌ها
+            </a>
+            <a href="{% url 'documents:list' %}"
+               class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50">
+                همه اسناد
+            </a>
+            <a href="{% url 'documents:create' %}"
+               class="rounded-lg bg-amber-700 px-4 py-2 text-sm text-white hover:bg-amber-700">
+                ثبت سند جدید
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="rounded-xl border bg-white p-5">
+            <p class="text-sm text-slate-500">کل اسناد</p>
+            <p class="mt-2 text-3xl font-bold text-slate-800">{{ total_documents }}</p>
+        </div>
+
+        <div class="rounded-xl border bg-white p-5">
+            <p class="text-sm text-slate-500">پیش‌نویس</p>
+            <p class="mt-2 text-3xl font-bold text-slate-600">{{ draft_documents }}</p>
+        </div>
+
+        <div class="rounded-xl border bg-white p-5">
+            <p class="text-sm text-slate-500">در انتظار بررسی</p>
+            <p class="mt-2 text-3xl font-bold text-amber-600">{{ pending_documents }}</p>
+        </div>
+
+        <div class="rounded-xl border bg-white p-5">
+            <p class="text-sm text-slate-500">تأییدشده</p>
+            <p class="mt-2 text-3xl font-bold text-green-600">{{ approved_documents }}</p>
+        </div>
+
+        <div class="rounded-xl border bg-white p-5">
+            <p class="text-sm text-slate-500">ردشده</p>
+            <p class="mt-2 text-3xl font-bold text-red-600">{{ rejected_documents }}</p>
+        </div>
+
+        <div class="rounded-xl border bg-white p-5">
+            <p class="text-sm text-slate-500">بایگانی‌شده</p>
+            <p class="mt-2 text-3xl font-bold text-slate-700">{{ archived_documents }}</p>
+        </div>
+    </div>
+
+    <div class="rounded-xl border bg-white">
+        <div class="flex items-center justify-between border-b px-5 py-4">
+            <h2 class="font-semibold text-slate-800">آخرین اسناد</h2>
+            <a href="{% url 'documents:list' %}" class="text-sm text-amber-700 hover:underline">
+                مشاهده همه
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3 text-right">عنوان</th>
+                        <th class="px-5 py-3 text-right">سازمان</th>
+                        <th class="px-5 py-3 text-right">دسته‌بندی</th>
+                        <th class="px-5 py-3 text-right">وضعیت</th>
+                        <th class="px-5 py-3 text-right">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for document in recent_documents %}
+                    <tr>
+                        <td class="px-5 py-3 font-medium text-slate-800">{{ document.title }}</td>
+                        <td class="px-5 py-3">{{ document.organization.name }}</td>
+                        <td class="px-5 py-3">{{ document.category.name }}</td>
+                        <td class="px-5 py-3">{{ document.get_status_display }}</td>
+                        <td class="px-5 py-3">
+                            <a href="{% url 'documents:detail' document.pk %}"
+                               class="text-amber-700 hover:underline">جزئیات</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-5 py-10 text-center text-slate-400">
+                            هنوز سندی ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

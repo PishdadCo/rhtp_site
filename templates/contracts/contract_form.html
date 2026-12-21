@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}ویرایش قرارداد{% else %}ثبت قرارداد{% endif %} | پیشداد{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-6">
+
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800">
+            {% if object %}ویرایش قرارداد{% else %}ثبت قرارداد جدید{% endif %}
+        </h1>
+        <p class="mt-1 text-sm text-slate-500">
+            اطلاعات اصلی قرارداد را وارد کنید.
+        </p>
+    </div>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="mb-5 font-bold text-slate-800">اطلاعات پایه</h2>
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {% for field in form %}
+                {% if field.name == "organization" or field.name == "brand" or field.name == "contract_number" or field.name == "title" or field.name == "contract_type" or field.name == "opportunity" %}
+                <div class="{% if field.name == 'title' or field.name == 'opportunity' %}md:col-span-2{% endif %}">
+                    <label class="mb-2 block text-sm font-medium text-slate-700" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% for error in field.errors %}
+                    <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="mb-5 font-bold text-slate-800">تاریخ‌ها و مبلغ</h2>
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {% for field in form %}
+                {% if field.name == "start_date" or field.name == "end_date" or field.name == "signed_date" or field.name == "total_amount" or field.name == "currency" %}
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-slate-700" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="mb-5 font-bold text-slate-800">توضیحات و شرایط</h2>
+
+            {% for field in form %}
+            {% if field.name == "payment_terms" or field.name == "description" %}
+            <div class="mb-5 last:mb-0">
+                <label class="mb-2 block text-sm font-medium text-slate-700" for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% for error in field.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+            <button type="submit"
+                    class="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+                ذخیره قرارداد
+            </button>
+            <a href="{% if object %}{% url 'contracts:contract_detail' object.pk %}{% else %}{% url 'contracts:contract_list' %}{% endif %}"
+               class="rounded-xl border border-slate-200 px-6 py-3 text-sm text-slate-600 hover:bg-slate-50">
+                انصراف
+            </a>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block title %}ثبت نسخه در سوابق سند | پیشداد{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+
+    <div>
+        <a href="{% url 'documents:detail' view.document.pk %}"
+           class="text-sm text-amber-700 hover:underline">بازگشت به سند</a>
+        <h1 class="mt-2 text-2xl font-bold text-slate-800">ثبت نسخه پیشین</h1>
+        <p class="mt-1 text-sm text-slate-500">{{ view.document.title }}</p>
+        <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+            این بخش برای ثبت یک فایل قدیمی در تاریخچه نسخه‌هاست و فایل جاری سند را تغییر نمی‌دهد.
+            برای جایگزینی فایل فعلی، از گزینه «ویرایش سند» استفاده کنید.
+        </p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data"
+          class="space-y-5 rounded-xl border bg-white p-6">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div>
+            <label for="{{ field.id_for_label }}"
+                   class="mb-2 block text-sm font-medium text-slate-700">
+                {{ field.label }}
+            </label>
+            {{ field }}
+            {% for error in field.errors %}
+            <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="flex justify-end gap-3 border-t pt-5">
+            <a href="{% url 'documents:detail' view.document.pk %}"
+               class="rounded-lg border px-5 py-2 text-sm">انصراف</a>
+            <button class="rounded-lg bg-amber-700 px-5 py-2 text-sm text-white">
+                ثبت نسخه
+            </button>
+        </div>
+    </form>
+
+</div>
+{% endblock %}

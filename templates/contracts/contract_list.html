@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}قراردادها | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">قراردادها</h1>
+            <p class="mt-1 text-sm text-slate-500">مدیریت قراردادهای سازمان و برندها</p>
+        </div>
+
+        {% if can_add_contract %}
+        <a href="{% url 'contracts:contract_create' %}"
+           class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+            + ثبت قرارداد جدید
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+        <form method="get" class="grid grid-cols-1 gap-3 md:grid-cols-4">
+            <input type="text"
+                   name="q"
+                   value="{{ request.GET.q }}"
+                   placeholder="شماره، عنوان یا طرف قرارداد"
+                   class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+
+            <select name="status" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <option value="">همه وضعیت‌ها</option>
+                                
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <select name="type" class="rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                <option value="">همه انواع قرارداد</option>
+      
+                {% for value, label in contract_type_choices %}
+                    <option value="{{ value }}" {% if request.GET.type == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit"
+                    class="rounded-xl bg-slate-800 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700">
+                جستجو و فیلتر
+            </button>
+        </form>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+                <thead class="bg-slate-50 text-xs text-slate-500">
+                    <tr>
+                        <th class="px-5 py-4">شماره قرارداد</th>
+                        <th class="px-5 py-4">عنوان</th>
+                        <th class="px-5 py-4">سازمان / برند</th>
+                        <th class="px-5 py-4">نوع</th>
+                        <th class="px-5 py-4">وضعیت</th>
+                        <th class="px-5 py-4">مبلغ</th>
+                        <th class="px-5 py-4">عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+                    {% for contract in contracts %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-800">
+                            {{ contract.contract_number }}
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="font-medium text-slate-700">{{ contract.title }}</div>
+                            <div class="mt-1 text-xs text-slate-400">
+                                {{ contract.start_date|jalali_date:"Y/m/d"|default:"بدون تاریخ شروع" }}
+                            </div>
+                        </td>
+                        <td class="px-5 py-4 text-slate-600">
+                            {{ contract.organization.name }}
+                            {% if contract.brand %}
+                            <div class="mt-1 text-xs text-slate-400">{{ contract.brand.name }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-4 text-slate-600">
+                            {{ contract.get_contract_type_display }}
+                        </td>
+                        <td class="px-5 py-4">
+                            <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs text-slate-700">
+                                {{ contract.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="whitespace-nowrap px-5 py-4 text-slate-700">
+                            {{ contract.total_amount|floatformat:0 }}
+                            <span class="text-xs text-slate-400">{{ contract.currency }}</span>
+                        </td>
+                        <td class="whitespace-nowrap px-5 py-4">
+                            <a href="{% url 'contracts:contract_detail' contract.pk %}"
+                               class="font-medium text-blue-600 hover:text-blue-800">
+                                مشاهده
+                            </a>
+                            {% if perms.contracts.change_contract or request.user.is_superuser %}
+                            <a href="{% url 'contracts:contract_update' contract.pk %}"
+                               class="mr-3 text-slate-500 hover:text-slate-800">
+                                ویرایش
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-5 py-12 text-center text-slate-400">
+                            قراردادی برای نمایش وجود ندارد.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <div class="flex items-center justify-between border-t border-slate-100 px-5 py-4 text-sm">
+            <span class="text-slate-500">
+                صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+            </span>
+            <div class="flex gap-2">
+                {% if page_obj.has_previous %}
+                <a class="rounded-lg border px-3 py-2"
+                   href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|urlencode }}&status={{ request.GET.status|urlencode }}&type={{ request.GET.type|urlencode }}">
+                    قبلی
+                </a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a class="rounded-lg border px-3 py-2"
+                   href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|urlencode }}&status={{ request.GET.status|urlencode }}&type={{ request.GET.type|urlencode }}">
+                    بعدی
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

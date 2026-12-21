@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+
+{% block title %}دسته‌بندی اسناد | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">دسته‌بندی اسناد</h1>
+            <p class="mt-1 text-sm text-slate-500">مدیریت ساختار طبقه‌بندی مستندات</p>
+        </div>
+
+        <a href="{% url 'documents:category_create' %}"
+           class="rounded-lg bg-amber-700 px-4 py-2 text-sm text-white">
+            دسته‌بندی جدید
+        </a>
+    </div>
+
+    <div class="overflow-hidden rounded-xl border bg-white">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3 text-right">نام</th>
+                        <th class="px-5 py-3 text-right">شناسه</th>
+                        <th class="px-5 py-3 text-right">سازمان</th>
+                        <th class="px-5 py-3 text-right">تعداد اسناد</th>
+                        <th class="px-5 py-3 text-right">وضعیت</th>
+                        <th class="px-5 py-3 text-right">عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+                    {% for category in categories %}
+                    <tr>
+                        <td class="px-5 py-3 font-medium">{{ category.name }}</td>
+                        <td class="px-5 py-3">{{ category.code }}</td>
+                        <td class="px-5 py-3">{{ category.organization.name }}</td>
+                        <td class="px-5 py-3">{{ category.documents_count }}</td>
+                        <td class="px-5 py-3">
+                            {% if category.is_active %}
+                                <span class="text-green-600">فعال</span>
+                            {% else %}
+                                <span class="text-slate-400">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-3 whitespace-nowrap">
+                            <a href="{% url 'documents:category_update' category.pk %}"
+                               class="text-amber-700 hover:underline">ویرایش</a>
+                            <span class="mx-1 text-slate-300">|</span>
+                            <a href="{% url 'documents:category_delete' category.pk %}"
+                               class="text-red-600 hover:underline">حذف</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-5 py-10 text-center text-slate-400">
+                            دسته‌بندی‌ای ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

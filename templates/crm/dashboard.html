@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}مدیریت ارتباط با مشتریان | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col gap-2">
+        <h1 class="text-2xl font-bold text-gray-800">مدیریت ارتباط با مشتریان</h1>
+        <p class="text-sm text-gray-500">
+            مدیریت سرنخ‌ها، ارتباطات و فرصت‌های فروش
+        </p>
+    </div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5">
+        <h2 class="mb-4 text-lg font-bold text-gray-800">دسترسی سریع</h2>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+            {% if can_add_party %}
+            <a href="{% url 'parties:party_create' %}" class="rounded-xl border border-gray-200 p-4 transition hover:border-amber-400 hover:bg-amber-50">
+                <span class="font-medium text-gray-800">ثبت شخص یا شرکت جدید</span>
+                <p class="mt-1 text-xs text-gray-500">ایجاد پرونده حقیقی یا حقوقی؛ سپس تعیین نقش مشتری یا سرنخ</p>
+            </a>
+            {% endif %}
+
+            {% if can_add_lead %}
+            <a href="{% url 'crm:lead_create' %}"
+               class="rounded-xl border border-gray-200 p-4 transition hover:border-green-400 hover:bg-green-50">
+                <span class="font-medium text-gray-800">ثبت سرنخ جدید</span>
+                <p class="mt-1 text-xs text-gray-500">ثبت شخص یا شرکت علاقه‌مند</p>
+            </a>
+            {% endif %}
+
+            {% if can_add_interaction %}
+            <a href="{% url 'crm:interaction_create' %}"
+               class="rounded-xl border border-gray-200 p-4 transition hover:border-green-400 hover:bg-green-50">
+                <span class="font-medium text-gray-800">ثبت تعامل جدید</span>
+                <p class="mt-1 text-xs text-gray-500">ثبت تماس، جلسه یا پیگیری</p>
+            </a>
+            {% endif %}
+
+            {% if can_add_opportunity %}
+            <a href="{% url 'crm:opportunity_create' %}"
+               class="rounded-xl border border-gray-200 p-4 transition hover:border-green-400 hover:bg-green-50">
+                <span class="font-medium text-gray-800">ثبت فرصت فروش</span>
+                <p class="mt-1 text-xs text-gray-500">ثبت پیشنهاد و مذاکره تجاری</p>
+            </a>
+            {% endif %}
+
+        </div>
+    </div>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+
+        {% if can_view_lead %}
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">کل سرنخ‌های فروش</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-800">
+                        {{ lead_count|default:0 }}
+                    </p>
+                </div>
+                <div class="rounded-xl bg-blue-50 p-3 text-blue-600">
+                    <span class="text-2xl">◎</span>
+                </div>
+            </div>
+
+            <div class="mt-4 flex justify-between text-sm">
+                <span class="text-gray-500">سرنخ جدید: {{ new_lead_count|default:0 }}</span>
+                <span class="text-gray-500">واجد شرایط: {{ qualified_lead_count|default:0 }}</span>
+            </div>
+
+            <a href="{% url 'crm:lead_list' %}"
+               class="mt-4 inline-block text-sm font-medium text-green-700 hover:text-green-800">
+                مشاهده سرنخ‌ها ←
+            </a>
+        </div>
+        {% endif %}
+
+        {% if can_view_interaction %}
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">کل تعاملات</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-800">
+                        {{ interaction_count|default:0 }}
+                    </p>
+                </div>
+                <div class="rounded-xl bg-purple-50 p-3 text-purple-600">
+                    <span class="text-2xl">↔</span>
+                </div>
+            </div>
+
+            <div class="mt-4 text-sm text-gray-500">
+                پیگیری‌های برنامه‌ریزی‌شده:
+                {{ planned_interaction_count|default:0 }}
+            </div>
+
+            <a href="{% url 'crm:interaction_list' %}"
+               class="mt-4 inline-block text-sm font-medium text-green-700 hover:text-green-800">
+                مشاهده تعاملات ←
+            </a>
+        </div>
+        {% endif %}
+
+        {% if can_view_opportunity %}
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">کل فرصت‌های فروش</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-800">
+                        {{ opportunity_count|default:0 }}
+                    </p>
+                </div>
+                <div class="rounded-xl bg-amber-50 p-3 text-amber-600">
+                    <span class="text-2xl">◇</span>
+                </div>
+            </div>
+
+            <div class="mt-4 text-sm text-gray-500">
+                فرصت‌های باز:
+                {{ open_opportunity_count|default:0 }}
+            </div>
+
+            <a href="{% url 'crm:opportunity_list' %}"
+               class="mt-4 inline-block text-sm font-medium text-green-700 hover:text-green-800">
+                مشاهده فرصت‌های فروش ←
+            </a>
+        </div>
+        {% endif %}
+
+        {% if can_view_customers %}
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div><p class="text-sm text-gray-500">مشتریان فعال</p><p class="mt-2 text-3xl font-bold text-gray-800">{{ customer_count|default:0 }}</p></div>
+                <div class="rounded-xl bg-amber-50 p-3 text-amber-700"><span class="text-2xl">♙</span></div>
+            </div>
+            <a href="{% url 'crm:customer_list' %}" class="mt-4 inline-block text-sm font-medium text-amber-800 hover:underline">مشاهده مشتریان ←</a>
+        </div>
+        {% endif %}
+
+    </div>
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+    {% if can_view_customers %}
+    <section class="rounded-2xl border border-gray-200 bg-white p-5">
+        <div class="flex items-center justify-between gap-2"><h2 class="text-lg font-bold text-gray-900">مشتریان تازه</h2><a href="{% url 'crm:customer_list' %}" class="text-sm text-amber-800 hover:underline">مشاهده همه</a></div>
+        <div class="mt-3 divide-y divide-gray-100">
+            {% for customer_role in recent_customers %}
+            <a href="{% url 'parties:party_detail' customer_role.party_id %}" class="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-amber-50/50"><span class="text-sm font-medium text-gray-800">{{ customer_role.party.display_name }}</span><span class="text-xs text-gray-500">{{ customer_role.organization.name }}{% if customer_role.brand %} · {{ customer_role.brand.name }}{% endif %}</span></a>
+            {% empty %}<p class="py-4 text-sm text-gray-500">هنوز مشتری فعالی ثبت نشده است.</p>{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if can_view_interaction %}
+    <section class="rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h2 class="text-lg font-bold text-gray-900">پیگیری‌های سررسیدشده</h2><p class="mt-1 text-xs text-gray-600">تعامل‌هایی که زمان پیگیری آن‌ها رسیده یا گذشته است.</p></div>
+            <a href="{% url 'crm:interaction_list' %}" class="text-sm font-medium text-amber-800 hover:underline">همه تعاملات</a>
+        </div>
+        <div class="mt-3 divide-y divide-amber-100">
+            {% for item in due_followups %}
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div><p class="text-sm font-semibold text-gray-800">{{ item.party.display_name }} — {{ item.subject }}</p><p class="mt-1 text-xs text-gray-600">{{ item.follow_up_at|jalali_date:"Y/m/d H:i" }}{% if item.responsible_user %} · {{ item.responsible_user.get_full_name|default:item.responsible_user.username }}{% endif %}</p></div>
+                {% if item.lead_id %}<a href="{% url 'crm:lead_detail' item.lead_id %}" class="text-xs font-medium text-amber-800 hover:underline">پرونده سرنخ</a>{% endif %}
+            </div>
+            {% empty %}<p class="py-4 text-sm text-gray-500">در حال حاضر پیگیری سررسیدشده‌ای وجود ندارد.</p>{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if can_view_lead %}
+    <section class="rounded-2xl border border-gray-200 bg-white p-5">
+        <div class="flex items-center justify-between gap-2"><h2 class="text-lg font-bold text-gray-900">سرنخ‌های تازه</h2><a href="{% url 'crm:lead_list' %}" class="text-sm text-amber-800 hover:underline">مشاهده همه</a></div>
+        <div class="mt-3 divide-y divide-gray-100">
+            {% for lead in recent_leads %}
+            <a href="{% url 'crm:lead_detail' lead.pk %}" class="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-amber-50/50"><span class="text-sm font-medium text-gray-800">{{ lead.party.display_name }}</span><span class="text-xs text-gray-500">{{ lead.get_status_display }} · {{ lead.created_at|jalali_date:"Y/m/d" }}</span></a>
+            {% empty %}<p class="py-4 text-sm text-gray-500">هنوز سرنخی ثبت نشده است.</p>{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+   </div>
+
+</div>
+{% endblock %}

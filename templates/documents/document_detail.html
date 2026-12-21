@@ -1,0 +1,479 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ document.title }} | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <a href="{% url 'documents:list' %}"
+               class="text-sm text-amber-700 hover:underline">
+                بازگشت به فهرست اسناد
+            </a>
+
+            <h1 class="mt-2 text-2xl font-bold text-slate-800">
+                {{ document.title }}
+            </h1>
+
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                    {{ document.get_status_display }}
+                </span>
+
+                {% if document.is_confidential %}
+                <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
+                    محرمانه
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            {% if can_change %}<a href="{% url 'documents:update' document.pk %}"
+               class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50">
+                ویرایش
+            </a>{% endif %}
+            {% if can_delete %}<a href="{% url 'documents:delete' document.pk %}"
+               class="rounded-lg border border-red-200 px-4 py-2 text-sm text-red-600">غیرفعال‌سازی</a>{% endif %}
+
+            <a href="{% url 'documents:download' document.pk %}"
+               class="rounded-lg bg-amber-700 px-4 py-2 text-sm text-white hover:bg-amber-700">
+                دانلود فایل
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+
+        <div class="space-y-5 lg:col-span-2">
+
+            <!-- Document information -->
+            <section class="rounded-xl border border-slate-200 bg-white p-5">
+                <h2 class="mb-4 font-semibold text-slate-800">
+                    اطلاعات سند
+                </h2>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+                    <div>
+                        <p class="text-xs text-slate-500">سازمان</p>
+                        <p class="mt-1 font-medium">
+                            {{ document.organization.name }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-500">برند</p>
+                        <p class="mt-1 font-medium">
+                            {{ document.brand.name|default:"—" }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-500">دسته‌بندی</p>
+                        <p class="mt-1 font-medium">
+                            {{ document.category.name }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-500">نام فایل اصلی</p>
+                        <p class="mt-1 font-medium break-all">
+                            {{ document.original_filename|default:"—" }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-500">نوع فایل</p>
+                        <p class="mt-1 font-medium">
+                            {{ document.mime_type|default:"—" }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-500">حجم فایل</p>
+                        <p class="mt-1 font-medium">
+                            {{ document.file_size|filesizeformat }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-500">بارگذارنده</p>
+                        <p class="mt-1 font-medium">
+                            {{ document.uploaded_by|default:"—" }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-500">تأییدکننده</p>
+                        <p class="mt-1 font-medium">
+                            {{ document.approved_by|default:"—" }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="mt-5 border-t border-slate-100 pt-4">
+                    <p class="text-xs text-slate-500">توضیحات</p>
+
+                    <p class="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700">
+                        {{ document.description|default:"توضیحی ثبت نشده است." }}
+                    </p>
+                </div>
+
+                {% if document.is_confidential %}
+                <div class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                    این سند به‌عنوان سند محرمانه علامت‌گذاری شده است.
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- Document versions -->
+            <section class="rounded-xl border border-slate-200 bg-white">
+
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
+                    <h2 class="font-semibold text-slate-800">
+                        نسخه‌های سند
+                    </h2>
+
+                    <div class="flex gap-3">
+                        <a href="{% url 'documents:versions' document.pk %}"
+                           class="text-sm text-slate-600 hover:underline">
+                            مشاهده همه
+                        </a>
+
+                        {% if can_change %}<a href="{% url 'documents:version_create' document.pk %}"
+                           class="text-sm text-amber-700 hover:underline">
+                            افزودن نسخه
+                        </a>{% endif %}
+                    </div>
+                </div>
+
+                <div class="divide-y divide-slate-100">
+
+                    <!-- Current file -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                        <div>
+                            <p class="font-medium text-slate-800">
+                                فایل فعلی سند
+                            </p>
+
+                            <p class="mt-1 break-all text-xs text-slate-500">
+                                {{ document.original_filename|default:document.file.name }}
+                            </p>
+                        </div>
+
+                        <a href="{% url 'documents:download' document.pk %}"
+                           class="text-sm text-amber-700 hover:underline">
+                            دانلود
+                        </a>
+                    </div>
+
+                    {% for version in versions|slice:":5" %}
+                    <div class="px-5 py-4">
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="font-medium text-slate-800">
+                                    نسخه {{ version.version_number }}
+                                </p>
+
+                                <p class="mt-1 break-all text-xs text-slate-500">
+                                    {{ version.original_filename|default:version.file.name }}
+                                </p>
+                            </div>
+
+                            <a href="{% url 'documents:version_download' document.pk version.pk %}"
+                               class="text-sm text-amber-700 hover:underline">
+                                دانلود
+                            </a>
+                        </div>
+
+                        {% if version.change_description %}
+                        <p class="mt-2 text-sm text-slate-600">
+                            {{ version.change_description }}
+                        </p>
+                        {% endif %}
+
+                        <p class="mt-2 text-xs text-slate-400">
+                            {{ version.created_at|jalali_date:"Y/m/d H:i" }}
+                            {% if version.uploaded_by %}
+                                | {{ version.uploaded_by }}
+                            {% endif %}
+                        </p>
+
+                    </div>
+                    {% empty %}
+                    <p class="px-5 py-8 text-center text-sm text-slate-400">
+                        هنوز نسخه قبلی برای این سند ثبت نشده است.
+                    </p>
+                    {% endfor %}
+
+                </div>
+            </section>
+
+            <!-- Document relations -->
+            <section class="rounded-xl border border-slate-200 bg-white">
+
+                <div class="flex items-center justify-between border-b px-5 py-4">
+                    <h2 class="font-semibold text-slate-800">
+                        ارتباطات سند
+                    </h2>
+
+                    {% if can_change %}<a href="{% url 'documents:relation_create' document.pk %}"
+                       class="text-sm text-amber-700 hover:underline">
+                        افزودن ارتباط
+                    </a>{% endif %}
+                </div>
+
+                <div class="divide-y divide-slate-100">
+
+                    {% for relation in relations %}
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+
+                        <div>
+                            <p class="font-medium text-slate-800">
+                                {{ relation.get_relation_type_display }}
+                            </p>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                {% if relation.party %}
+                                    {{ relation.party.display_name }}
+
+                                {% elif relation.contract %}
+                                    {{ relation.contract.title }}
+
+                                {% elif relation.employee %}
+                                    {{ relation.employee.person.party.display_name }}
+
+                                {% else %}
+                                    {{ relation.description }}
+                                {% endif %}
+                            </p>
+
+                            {% if relation.description and relation.relation_type != "other" %}
+                            <p class="mt-1 text-xs text-slate-400">
+                                {{ relation.description }}
+                            </p>
+                            {% endif %}
+                        </div>
+
+                        {% if can_change %}<form method="post"
+                              action="{% url 'documents:relation_delete' document.pk relation.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="text-sm text-red-600 hover:underline"
+                                    onclick="return confirm('ارتباط غیرفعال شود؟')">غیرفعال‌سازی ارتباط</button>
+                        </form>{% endif %}
+
+                    </div>
+                    {% empty %}
+                    <p class="px-5 py-8 text-center text-sm text-slate-400">
+                        ارتباطی برای این سند ثبت نشده است.
+                    </p>
+                    {% endfor %}
+
+                </div>
+            </section>
+
+            <!-- Project and task links are maintained by the Projects app -->
+            {% if project_links or task_links %}
+            <section class="rounded-xl border border-slate-200 bg-white">
+                <div class="border-b px-5 py-4">
+                    <h2 class="font-semibold text-slate-800">پروژه‌ها و وظایف مرتبط</h2>
+                </div>
+                <div class="divide-y divide-slate-100">
+                    {% for link in project_links %}
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                        <div>
+                            <p class="text-xs text-slate-500">پروژه</p>
+                            <p class="mt-1 font-medium text-slate-800">{{ link.project.title }}</p>
+                            {% if link.description %}<p class="mt-1 text-xs text-slate-500">{{ link.description }}</p>{% endif %}
+                        </div>
+                        <a href="{% url 'projects:project_detail' link.project_id %}" class="text-sm text-amber-700 hover:underline">مشاهده پروژه</a>
+                    </div>
+                    {% endfor %}
+                    {% for link in task_links %}
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                        <div>
+                            <p class="text-xs text-slate-500">وظیفه در پروژه {{ link.task.project.title }}</p>
+                            <p class="mt-1 font-medium text-slate-800">{{ link.task.title }}</p>
+                            {% if link.description %}<p class="mt-1 text-xs text-slate-500">{{ link.description }}</p>{% endif %}
+                        </div>
+                        <a href="{% url 'projects:task_detail' link.task_id %}" class="text-sm text-amber-700 hover:underline">مشاهده وظیفه</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Status history -->
+            <section class="rounded-xl border border-slate-200 bg-white">
+
+                <div class="border-b px-5 py-4">
+                    <h2 class="font-semibold text-slate-800">
+                        تاریخچه تغییر وضعیت
+                    </h2>
+                </div>
+
+                <div class="p-5">
+
+                    {% for item in status_history %}
+                    <div class="relative border-r-2 border-amber-200 pb-6 pr-5 last:border-transparent last:pb-0">
+
+                        <div class="absolute -right-[5px] top-1 h-2 w-2 rounded-full bg-amber-700"></div>
+
+                        <p class="text-sm font-medium text-slate-800">
+                            {% if item.previous_status %}
+                                {{ item.get_previous_status_display }}
+                                ←
+                            {% else %}
+                                ایجاد سند
+                                ←
+                            {% endif %}
+
+                            {{ item.get_new_status_display }}
+                        </p>
+
+                        <p class="mt-1 text-xs text-slate-500">
+                            {{ item.created_at|jalali_date:"Y/m/d - H:i" }}
+
+                            {% if item.changed_by %}
+                                | {{ item.changed_by }}
+                            {% endif %}
+                        </p>
+
+                        {% if item.notes %}
+                        <p class="mt-2 text-sm text-slate-600">
+                            {{ item.notes }}
+                        </p>
+                        {% endif %}
+
+                    </div>
+                    {% empty %}
+                    <p class="text-center text-sm text-slate-400">
+                        سابقه‌ای برای تغییر وضعیت ثبت نشده است.
+                    </p>
+                    {% endfor %}
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="space-y-5">
+
+            <!-- Workflow -->
+            <section class="rounded-xl border border-slate-200 bg-white p-5">
+
+                <h2 class="mb-4 font-semibold text-slate-800">
+                    گردش وضعیت سند
+                </h2>
+
+                <p class="mb-4 text-sm text-slate-600">
+                    وضعیت فعلی:
+                    <strong>{{ document.get_status_display }}</strong>
+                </p>
+
+                {% if can_submit %}
+                <form method="post"
+                      action="{% url 'documents:submit' document.pk %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="w-full rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-amber-600">
+                        ارسال برای بررسی
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if document.status == "pending" and can_approve %}
+
+                <form method="post"
+                      action="{% url 'documents:approve' document.pk %}"
+                      class="mb-2">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="w-full rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-700">
+                        تأیید سند
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{% url 'documents:reject' document.pk %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700">
+                        رد سند
+                    </button>
+                </form>
+
+                {% endif %}
+
+                {% if can_archive %}
+
+                <form method="post"
+                      action="{% url 'documents:archive' document.pk %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="w-full rounded-lg bg-slate-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800">
+                        انتقال به بایگانی
+                    </button>
+                </form>
+
+                {% endif %}
+
+                {% if document.status == "archived" %}
+                <div class="rounded-lg bg-slate-100 p-3 text-center text-sm text-slate-600">
+                    این سند بایگانی شده است.
+                </div>
+                {% endif %}
+
+            </section>
+
+            <!-- Dates -->
+            <section class="rounded-xl border border-slate-200 bg-white p-5">
+
+                <h2 class="mb-4 font-semibold text-slate-800">
+                    زمان‌بندی
+                </h2>
+
+                <p class="text-xs text-slate-500">
+                    تاریخ ایجاد
+                </p>
+
+                <p class="mt-1 text-sm">
+                    {{ document.created_at|jalali_date:"Y/m/d H:i" }}
+                </p>
+
+                <p class="mt-4 text-xs text-slate-500">
+                    آخرین به‌روزرسانی
+                </p>
+
+                <p class="mt-1 text-sm">
+                    {{ document.updated_at|jalali_date:"Y/m/d H:i" }}
+                </p>
+
+                {% if document.approved_at %}
+                <p class="mt-4 text-xs text-slate-500">
+                    زمان تأیید
+                </p>
+
+                <p class="mt-1 text-sm">
+                    {{ document.approved_at|jalali_date:"Y/m/d H:i" }}
+                </p>
+                {% endif %}
+
+            </section>
+
+        </aside>
+
+    </div>
+</div>
+{% endblock %}

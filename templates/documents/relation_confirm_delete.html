@@ -1,0 +1,23 @@
+
+{% extends "base.html" %}
+
+{% block title %}غیرفعال‌سازی ارتباط سند | پیشداد{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl rounded-xl border bg-white p-6">
+    <h1 class="text-xl font-bold text-slate-800">غیرفعال‌سازی ارتباط سند</h1>
+
+    <p class="mt-4 text-sm text-slate-600">
+        آیا از غیرفعال‌سازی این ارتباط اطمینان داری؟
+    </p>
+
+    <form method="post" class="mt-6 flex justify-end gap-3">
+        {% csrf_token %}
+        <a href="{% url 'documents:detail' object.document.pk %}"
+           class="rounded-lg border px-5 py-2 text-sm">انصراف</a>
+        <button class="rounded-lg bg-red-600 px-5 py-2 text-sm text-white">
+            غیرفعال‌سازی ارتباط
+        </button>
+    </form>
+</div>
+{% endblock %}

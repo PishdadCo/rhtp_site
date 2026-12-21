@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | پیشداد{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8">
+
+    <h1 class="text-xl font-bold text-slate-800">{{ page_title }}</h1>
+
+    <p class="mt-4 text-sm leading-7 text-slate-500">
+        آیا از انجام این عملیات اطمینان دارید؟
+    </p>
+
+    <div class="my-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+        {{ object }}
+    </div>
+
+    <form method="post" class="flex gap-3">
+        {% csrf_token %}
+
+        <button type="submit"
+                class="rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700">
+            تأیید غیرفعال‌سازی
+        </button>
+
+        <a href="{{ cancel_url }}"
+           class="rounded-xl border border-slate-200 px-5 py-3 text-sm text-slate-600">
+            انصراف
+        </a>
+    </form>
+
+</div>
+{% endblock %}

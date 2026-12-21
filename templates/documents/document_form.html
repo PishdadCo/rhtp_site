@@ -1,0 +1,134 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if object %}ویرایش سند{% else %}ثبت سند جدید{% endif %} | پیشداد
+{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-6">
+
+    <!-- Header -->
+    <div>
+        <a href="{% url 'documents:list' %}"
+           class="text-sm text-amber-700 hover:underline">
+            بازگشت به فهرست اسناد
+        </a>
+
+        <h1 class="mt-2 text-2xl font-bold text-slate-800">
+            {% if object %}ویرایش سند{% else %}ثبت سند جدید{% endif %}
+        </h1>
+
+        <p class="mt-1 text-sm text-slate-500">
+            اطلاعات و فایل سند را در این بخش ثبت یا ویرایش کنید.
+        </p>
+    </div>
+
+    <!-- Form -->
+    <form method="post"
+          enctype="multipart/form-data"
+          class="space-y-5 rounded-xl border border-slate-200 bg-white p-6">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+            {% for field in form %}
+            <div class="{% if field.name == 'description' %}md:col-span-2{% endif %}">
+
+                <label for="{{ field.id_for_label }}"
+                       class="mb-2 block text-sm font-medium text-slate-700">
+
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+                        <span class="text-red-500">*</span>
+                    {% endif %}
+
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                <p class="mt-1 text-xs text-slate-400">
+                    {{ field.help_text }}
+                </p>
+                {% endif %}
+
+                {% for error in field.errors %}
+                <p class="mt-1 text-xs text-red-600">
+                    {{ error }}
+                </p>
+                {% endfor %}
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <!-- Current File -->
+        {% if object and object.pk and object.file %}
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+
+            <div class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                <span>فایل فعلی سند</span>
+            </div>
+
+            <p class="mt-2 break-all text-sm text-slate-600">
+                {{ object.original_filename|default:object.file.name }}
+            </p>
+
+            <p class="mt-2 text-xs leading-6 text-slate-500">
+                اگر فایل جدیدی انتخاب کنید، فایل قبلی به‌عنوان نسخه
+                پیشین سند نگهداری خواهد شد و امکان مشاهده و دریافت
+                آن از بخش تاریخچه نسخه‌ها وجود خواهد داشت.
+            </p>
+
+        </div>
+
+        <!-- Change Description -->
+        <div>
+            <label for="change_description"
+                   class="mb-2 block text-sm font-medium text-slate-700">
+                توضیحات تغییر فایل
+            </label>
+
+            <textarea
+                id="change_description"
+                name="change_description"
+                rows="3"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-100"
+                placeholder="در صورت جایگزینی فایل، تغییرات انجام‌شده را توضیح دهید..."
+            ></textarea>
+
+            <p class="mt-1 text-xs text-slate-400">
+                این توضیحات هنگام ایجاد نسخه قبلی ثبت می‌شود.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-3 border-t border-slate-200 pt-5">
+
+            <a href="{% if object and object.pk %}{% url 'documents:detail' object.pk %}{% else %}{% url 'documents:list' %}{% endif %}"
+               class="rounded-lg border border-slate-300 px-5 py-2 text-sm text-slate-600 hover:bg-slate-50">
+                انصراف
+            </a>
+
+            <button type="submit"
+                    class="rounded-lg bg-amber-700 px-5 py-2 text-sm font-medium text-white hover:bg-amber-700">
+                ذخیره سند
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

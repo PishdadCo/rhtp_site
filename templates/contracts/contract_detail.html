@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}{{ contract.contract_number }} | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <div class="mb-2 text-sm text-slate-400">
+                <a href="{% url 'contracts:contract_list' %}" class="hover:text-blue-600">قراردادها</a>
+                / جزئیات
+            </div>
+            <h1 class="text-2xl font-bold text-slate-800">{{ contract.title }}</h1>
+            <p class="mt-2 text-sm text-slate-500">
+                شماره قرارداد: {{ contract.contract_number }}
+            </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            {% if can_create_project %}<a href="{% url 'projects:project_create' %}?contract={{ contract.pk }}" class="rounded-xl bg-amber-100 px-4 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-200">ایجاد پروژه از قرارداد</a>{% endif %}
+            {% if can_create_invoice %}<a href="{% url 'finance:invoice_create' %}?contract={{ contract.pk }}" class="rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">صدور فاکتور از قرارداد</a>{% endif %}
+            {% if can_edit_contract %}
+            <a href="{% url 'contracts:contract_update' contract.pk %}"
+               class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm hover:bg-slate-50">
+                ویرایش قرارداد
+            </a>
+            {% endif %}
+
+            {% if can_delete_contract %}
+            <a href="{% url 'contracts:contract_delete' contract.pk %}"
+               class="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600 hover:bg-red-100">
+                غیرفعال‌سازی قرارداد
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if can_change_status and next_statuses %}
+    <section class="rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="font-bold text-slate-800">اقدام بعدی قرارداد</h2>
+                <p class="mt-1 text-sm text-slate-600">وضعیت قرارداد را فقط مطابق مسیر مجاز آن تغییر دهید.</p>
+            </div>
+            <form method="post" action="{% url 'contracts:contract_change_status' contract.pk %}" class="flex flex-wrap items-center gap-2">
+                {% csrf_token %}
+                <select name="status" required class="rounded-xl border border-amber-200 bg-white px-3 py-2.5 text-sm">
+                    <option value="">انتخاب اقدام بعدی</option>
+                    {% for value, label in next_statuses %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-amber-400">ثبت تغییر وضعیت</button>
+            </form>
+        </div>
+        {% if contract.status == "approved" %}
+        <p class="mt-3 text-xs text-slate-500">برای فعال‌سازی، تاریخ امضا و حداقل یک طرف اصلی قرارداد باید ثبت شده باشد.</p>
+        {% endif %}
+    </section>
+    {% elif contract.status == "completed" or contract.status == "terminated" or contract.status == "cancelled" %}
+    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">این قرارداد در وضعیت نهایی قرار دارد و تغییر وضعیت دیگری برای آن تعریف نشده است.</div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div class="text-xs text-slate-400">وضعیت</div>
+            <div class="mt-2 font-bold text-slate-800">{{ contract.get_status_display }}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div class="text-xs text-slate-400">نوع قرارداد</div>
+            <div class="mt-2 font-bold text-slate-800">{{ contract.get_contract_type_display }}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div class="text-xs text-slate-400">مبلغ قرارداد</div>
+            <div class="mt-2 font-bold text-slate-800">
+                {{ contract.total_amount|floatformat:0 }} {{ contract.currency }}
+            </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div class="text-xs text-slate-400">تاریخ پایان</div>
+            <div class="mt-2 font-bold text-slate-800">
+                {{ contract.end_date|jalali_date:"Y/m/d"|default:"ثبت نشده" }}
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="mb-5 font-bold text-slate-800">اطلاعات قرارداد</h2>
+
+            <dl class="space-y-4 text-sm">
+                <div class="flex justify-between gap-4">
+                    <dt class="text-slate-400">سازمان</dt>
+                    <dd class="font-medium text-slate-700">{{ contract.organization.name }}</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <dt class="text-slate-400">برند</dt>
+                    <dd class="font-medium text-slate-700">{{ contract.brand.name|default:"—" }}</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <dt class="text-slate-400">تاریخ شروع</dt>
+                    <dd class="font-medium text-slate-700">{{ contract.start_date|jalali_date:"Y/m/d"|default:"—" }}</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <dt class="text-slate-400">تاریخ امضا</dt>
+                    <dd class="font-medium text-slate-700">{{ contract.signed_date|jalali_date:"Y/m/d"|default:"—" }}</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <dt class="text-slate-400">فرصت فروش مرتبط</dt>
+                    <dd class="font-medium text-slate-700">{{ contract.opportunity|default:"—" }}</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <dt class="text-slate-400">ایجادکننده</dt>
+                    <dd class="font-medium text-slate-700">{{ contract.created_by|default:"—" }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="mb-4 font-bold text-slate-800">شرایط پرداخت</h2>
+            <p class="whitespace-pre-line text-sm leading-7 text-slate-600">
+                {{ contract.payment_terms|default:"شرایط پرداخت ثبت نشده است." }}
+            </p>
+
+            <div class="my-5 border-t border-slate-100"></div>
+
+            <h2 class="mb-3 font-bold text-slate-800">شرح قرارداد</h2>
+            <p class="whitespace-pre-line text-sm leading-7 text-slate-600">
+                {{ contract.description|default:"توضیحی ثبت نشده است." }}
+            </p>
+        </section>
+    </div>
+
+    <!-- Contract Parties -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
+            <div>
+                <h2 class="font-bold text-slate-800">طرفین قرارداد</h2>
+                <p class="mt-1 text-xs text-slate-400">اشخاص و شرکت‌های مرتبط با قرارداد</p>
+            </div>
+
+            {% if can_add_parties %}
+            <a href="{% url 'contracts:party_create' contract.pk %}"
+               class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm text-white hover:bg-blue-700">
+                افزودن طرف قرارداد
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+                <thead class="bg-slate-50 text-xs text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3">شخص / شرکت</th>
+                        <th class="px-5 py-3">نقش</th>
+                        <th class="px-5 py-3">طرف اصلی</th>
+                        <th class="px-5 py-3">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in contract_parties %}
+                    <tr>
+                        <td class="px-5 py-4 font-medium text-slate-700">{{ item.party.display_name }}</td>
+                        <td class="px-5 py-4 text-slate-600">{{ item.get_role_display }}</td>
+                        <td class="px-5 py-4">
+                            {% if item.is_primary %}بله{% else %}خیر{% endif %}
+                        </td>
+                        <td class="px-5 py-4">
+                            {% if can_change_parties %}
+                            <a class="text-blue-600"
+                               href="{% url 'contracts:party_update' contract.pk item.pk %}">ویرایش</a>
+                            {% endif %}
+                            {% if can_delete_parties %}
+                            <a class="mr-3 text-red-500"
+                               href="{% url 'contracts:party_delete' contract.pk item.pk %}">غیرفعال‌سازی</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-5 py-8 text-center text-slate-400">
+                            هنوز طرفی برای این قرارداد ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Amendments -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
+            <div>
+                <h2 class="font-bold text-slate-800">الحاقیه‌ها</h2>
+                <p class="mt-1 text-xs text-slate-400">تغییرات و اصلاحات ثبت‌شده برای قرارداد</p>
+            </div>
+
+            {% if can_add_amendments %}
+            <a href="{% url 'contracts:amendment_create' contract.pk %}"
+               class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm text-white hover:bg-blue-700">
+                ثبت الحاقیه
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="divide-y divide-slate-100">
+            {% for amendment in amendments %}
+            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                    <div class="font-semibold text-slate-800">
+                        الحاقیه شماره {{ amendment.amendment_number }} — {{ amendment.title }}
+                    </div>
+                    <div class="mt-1 text-xs text-slate-400">
+                        تاریخ: {{ amendment.amendment_date|jalali_date:"Y/m/d" }}
+                    </div>
+                    <p class="mt-2 whitespace-pre-line text-sm text-slate-600">{{ amendment.description }}</p>
+                </div>
+                <div class="flex gap-3 text-sm">
+                    {% if can_change_amendments %}
+                    <a class="text-blue-600"
+                       href="{% url 'contracts:amendment_update' contract.pk amendment.pk %}">ویرایش</a>
+                    {% endif %}
+                    {% if can_delete_amendments %}
+                    <a class="text-red-500"
+                       href="{% url 'contracts:amendment_delete' contract.pk amendment.pk %}">غیرفعال‌سازی</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-8 text-center text-sm text-slate-400">
+                هنوز الحاقیه‌ای برای این قرارداد ثبت نشده است.
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}

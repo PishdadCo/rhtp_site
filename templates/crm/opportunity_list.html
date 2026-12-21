@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}فرصت‌های فروش | پیشداد{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">فرصت‌های فروش</h1>
+            <p class="mt-1 text-sm text-gray-500">مدیریت پیشنهادها، مذاکرات و نتایج فروش</p>
+        </div>
+
+        {% if can_add_record %}
+        <a href="{% url 'crm:opportunity_create' %}"
+           class="rounded-xl bg-green-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-800">
+            + ثبت فرصت فروش
+        </a>
+        {% endif %}
+    </div>
+
+    <form method="get" class="grid grid-cols-1 gap-3 rounded-2xl border border-gray-200 bg-white p-4 md:grid-cols-3">
+        <input type="text" name="q" value="{{ search_query }}"
+               placeholder="جست‌وجوی عنوان، شخص یا توضیحات..."
+               class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
+
+        <select name="stage" class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
+            <option value="">همه مراحل فروش</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if selected_filter == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <div class="flex gap-2">
+            <button type="submit" class="rounded-xl bg-gray-800 px-4 py-2 text-sm text-white">جست‌وجو</button>
+            <a href="{% url 'crm:opportunity_list' %}" class="rounded-xl border border-gray-300 px-4 py-2 text-sm">پاک‌کردن</a>
+        </div>
+    </form>
+
+    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[950px] text-right text-sm">
+                <thead class="bg-gray-50 text-gray-600">
+                    <tr>
+                        <th class="px-4 py-3">عنوان فرصت</th>
+                        <th class="px-4 py-3">مشتری / طرف تجاری</th>
+                        <th class="px-4 py-3">سازمان</th>
+                        <th class="px-4 py-3">مرحله فروش</th>
+                        <th class="px-4 py-3">ارزش تخمینی</th>
+                        <th class="px-4 py-3">احتمال موفقیت</th>
+                        <th class="px-4 py-3">مسئول فروش</th>
+                        <th class="px-4 py-3">تاریخ احتمالی نهایی‌شدن</th>
+                        <th class="px-4 py-3">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for opportunity in opportunities %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium text-gray-800"><a class="text-amber-800 hover:underline" href="{% url 'crm:opportunity_detail' opportunity.pk %}">{{ opportunity.title }}</a></td>
+                        <td class="px-4 py-3">{{ opportunity.party.display_name }}</td>
+                        <td class="px-4 py-3">{{ opportunity.organization.name }}</td>
+                        <td class="px-4 py-3">{{ opportunity.get_stage_display }}</td>
+                        <td class="px-4 py-3">{{ opportunity.estimated_value|floatformat:0 }}</td>
+                        <td class="px-4 py-3">{{ opportunity.probability }}٪</td>
+                        <td class="px-4 py-3">
+                            {% if opportunity.assigned_to %}
+                                {{ opportunity.assigned_to.get_full_name|default:opportunity.assigned_to.username }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            {% if opportunity.expected_close_date %}
+                                {{ opportunity.expected_close_date|jalali_date:"Y/m/d" }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex gap-3">
+                                {% if can_change_record %}
+                                <a href="{% url 'crm:opportunity_update' opportunity.pk %}" class="text-blue-700 hover:underline">ویرایش</a>
+                                {% endif %}
+                                {% if can_delete_record %}
+                                <a href="{% url 'crm:opportunity_delete' opportunity.pk %}" class="text-red-600 hover:underline">غیرفعال‌سازی</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="px-4 py-10 text-center text-gray-500">
+                            هنوز فرصت فروشی ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <div class="flex items-center justify-between border-t border-gray-100 px-4 py-3 text-sm">
+            <span class="text-gray-500">صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+            <div class="flex gap-2">
+                {% if page_obj.has_previous %}
+                <a class="rounded-lg border px-3 py-1.5" href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}&stage={{ selected_filter|urlencode }}">قبلی</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a class="rounded-lg border px-3 py-1.5" href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}&stage={{ selected_filter|urlencode }}">بعدی</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
