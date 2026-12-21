@@ -1,0 +1,106 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fff8e9">
+
+    <title>{% block title %}پنل مدیریت پیشداد{% endblock %}</title>
+
+    <!-- Local IRANSans web font -->
+    <link rel="preload" href="{% static 'fonts/IRANSansWeb_FaNum.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/IRANSansWeb_FaNum_Bold.woff2' %}" as="font" type="font/woff2" crossorigin>
+
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['IRANSans', 'Tahoma', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff9e8',
+                            100: '#fff0c2',
+                            500: '#e5a900',
+                            600: '#c88f00',
+                            700: '#a87500',
+                            900: '#493600',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Application Styles -->
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.css">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-stone-50 text-stone-800 font-sans antialiased">
+
+    <!-- Sidebar -->
+    {% include "includes/sidebar.html" %}
+
+    <!-- Main Application Area -->
+    <div class="min-h-screen min-w-0 flex flex-col lg:mr-64">
+
+        <!-- Header -->
+        {% include "includes/header.html" %}
+
+        <!-- Page Content -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+
+            <!-- Django Messages -->
+            {% include "includes/messages.html" %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-200 bg-white px-6 py-4">
+            <div class="flex flex-col sm:flex-row justify-between gap-2 text-xs text-slate-400">
+                <span>سامانه مدیریت یکپارچه پیشداد</span>
+                <span dir="ltr">RHTP Core</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Consistent outline icons -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script>if (window.lucide) { window.lucide.createIcons(); }</script>
+
+    <!-- Application JavaScript -->
+    <script src="{% static 'js/app.js' %}"></script>
+    <script src="https://unpkg.com/@majidh1/jalalidatepicker/dist/jalalidatepicker.min.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.jalaliDatepicker) {
+          window.jalaliDatepicker.startWatch({
+            selector: 'input[data-jdp]',
+            persianDigits: true,
+            autoShow: true,
+            autoHide: true,
+            zIndex: 3000
+          });
+        } else {
+          console.error('JalaliDatePicker library did not load.');
+        }
+      });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>
