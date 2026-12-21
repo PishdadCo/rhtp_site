@@ -1,0 +1,635 @@
+
+/* =========================================================
+   BASE
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
+
+body {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    overflow-x: hidden;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+
+/* =========================================================
+   FORM CONTROLS
+========================================================= */
+
+.form-input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    color: #1e293b;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.form-input::placeholder {
+    color: #94a3b8;
+}
+
+.form-input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+}
+
+
+/* =========================================================
+   SIDEBAR CONTAINER
+========================================================= */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 40;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    width: 256px;
+    height: 100vh;
+    height: 100dvh;
+
+    overflow: hidden;
+    background: #020617;
+    color: #fff;
+
+    transition: transform .3s ease;
+}
+
+
+/* =========================================================
+   BRAND
+========================================================= */
+
+.sidebar-brand {
+    display: flex;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 12px;
+
+    height: 80px;
+    min-height: 80px;
+    padding: 0 20px;
+
+    border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.sidebar-brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+
+    border-radius: 12px;
+    background: #2563eb;
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.sidebar-brand-info {
+    min-width: 0;
+}
+
+.sidebar-brand-title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.sidebar-brand-subtitle {
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+
+/* Sidebar Navigation */
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    border-radius: 9px;
+    color: #cbd5e1;
+    font-size: 13px;
+    transition: all 0.2s ease;
+}
+
+.sidebar-link > span:first-child {
+    width: 20px;
+    text-align: center;
+    font-size: 17px;
+    color: #94a3b8;
+}
+
+.sidebar-link:hover {
+    background: rgba(255,255,255,0.08);
+    color: #ffffff;
+}
+
+.sidebar-link:hover > span:first-child {
+    color: #60a5fa;
+}
+
+.sidebar-link.active {
+    background: rgba(37,99,235,0.2);
+    color: #ffffff;
+}
+
+.sidebar-link.active > span:first-child {
+    color: #60a5fa;
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+
+
+/* =========================================================
+   MAIN LINKS
+========================================================= */
+
+.sidebar-link {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+
+    padding: 10px 12px;
+    gap: 12px;
+
+    border-radius: 10px;
+
+    color: #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition: background .2s, color .2s;
+}
+
+.sidebar-link:hover {
+    background: rgba(255,255,255,.07);
+    color: #fff;
+}
+
+.sidebar-link-active {
+    background: #ebb025;
+    color: #1a1818;
+}
+
+.sidebar-link-active:hover {
+    background: #1d4ed8;
+}
+
+.sidebar-link-text {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   ICONS
+========================================================= */
+
+.sidebar-nav-icon {
+    display: block !important;
+
+    width: 20px !important;
+    height: 20px !important;
+
+    min-width: 20px;
+    max-width: 20px;
+
+    flex: 0 0 20px !important;
+
+    fill: none;
+    color: currentColor;
+}
+
+
+/* =========================================================
+   SECTION TITLES
+========================================================= */
+
+.sidebar-section {
+    display: block;
+    margin: 22px 8px 9px;
+    padding: 0 8px;
+
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+
+/* =========================================================
+   EXPANDABLE GROUPS
+========================================================= */
+
+.sidebar-group {
+    display: block;
+    width: 100%;
+    margin-bottom: 5px;
+    border-radius: 10px;
+}
+
+.sidebar-group > summary {
+    list-style: none;
+}
+
+.sidebar-group > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sidebar-group > summary::marker {
+    content: "";
+}
+
+.sidebar-group-trigger {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+
+    padding: 10px 12px;
+    gap: 12px;
+
+    border: 0;
+    border-radius: 10px;
+
+    color: #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.sidebar-group-trigger:hover {
+    background: rgba(255,255,255,.07);
+    color: #fff;
+}
+
+.sidebar-group[open] > .sidebar-group-trigger {
+    background: rgba(255,255,255,.055);
+    color: #fff;
+}
+
+
+/* =========================================================
+   CHEVRON
+========================================================= */
+
+.sidebar-group-trigger > .sidebar-chevron {
+    display: block !important;
+
+    width: 10px !important;
+    height: 10px !important;
+
+    min-width: 10px !important;
+    max-width: 10px !important;
+
+    min-height: 10px !important;
+    max-height: 10px !important;
+
+    flex: 0 0 10px !important;
+
+    margin-right: auto;
+    margin-left: 0;
+
+    padding: 0;
+
+    fill: none;
+    color: #64748b;
+
+    opacity: .7;
+    transition: transform .2s ease, color .2s ease;
+}
+
+.sidebar-group[open] > .sidebar-group-trigger > .sidebar-chevron {
+    transform: rotate(180deg);
+    color: #93c5fd;
+    opacity: 1;
+}
+
+
+/* =========================================================
+   SUBMENU
+========================================================= */
+
+.sidebar-submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    margin: 3px 20px 9px 0;
+    padding: 3px 13px 3px 0;
+
+    border-right: 1px solid #334155;
+}
+
+.sidebar-sub-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 5px;
+    min-height: 37px;
+    padding: 7px 10px;
+
+    border-radius: 7px;
+
+    color: #94a3b8;
+    font-size: 11.5px;
+    line-height: 1.8;
+
+    cursor: default;
+    transition: background .2s, color .2s;
+}
+
+.sidebar-sub-link:hover {
+    background: rgba(255,255,255,.045);
+    color: #cbd5e1;
+}
+
+
+/* =========================================================
+   COMING SOON
+========================================================= */
+
+.sidebar-soon {
+    display: inline-block;
+    flex-shrink: 0;
+
+    padding: 2px 6px;
+    border-radius: 5px;
+
+    background: rgba(255,255,255,.06);
+    color: #64748b;
+
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.sidebar-footer {
+    display: block;
+    flex-shrink: 0;
+
+    padding: 16px;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.sidebar-footer-title {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.sidebar-footer-subtitle {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+.sidebar-nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+/* =========================================================
+   MOBILE OVERLAY
+========================================================= */
+
+.sidebar-overlay {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+
+        display: none;
+        background: rgba(2,6,23,.5);
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+}
+
+
+.sidebar-group > summary {
+    list-style: none;
+}
+
+.sidebar-group > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sidebar-group[open] > summary {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: white;
+}
+
+.sidebar-group[open] > summary > span:last-child {
+    transform: rotate(180deg);
+}
+
+.sidebar-sublink {
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 9px;
+    color: #94a3b8;
+    font-size: 13px;
+    transition: all 0.2s ease;
+}
+
+.sidebar-sublink:hover {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+
+
+/* =========================================================
+   RHTP CORE DESIGN SYSTEM — WARM BRAND THEME
+========================================================= */
+@font-face {
+    font-family: 'IRANSans';
+    src: url('../fonts/IRANSansWeb_FaNum.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'IRANSans';
+    src: url('../fonts/IRANSansWeb_FaNum_Medium.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'IRANSans';
+    src: url('../fonts/IRANSansWeb_FaNum_Bold.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'IRANSans';
+    src: url('../fonts/IRANSansWeb_FaNum_Black.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+}
+:root {
+    --rhtp-gold: #f5bc22;
+    --rhtp-gold-strong: #d99e08;
+    --rhtp-gold-soft: #fff3cc;
+    --rhtp-charcoal: #292929;
+    --rhtp-ink: #292929;
+    --rhtp-muted: #77736a;
+    --rhtp-bg: #f7f6f2;
+    --rhtp-border: #e9e5da;
+    --rhtp-success: #39836c;
+    --rhtp-warning: #c87545;
+}
+html, body, button, input, textarea, select, option {
+    font-family: 'IRANSans', Tahoma, sans-serif !important;
+}
+body { background: var(--rhtp-bg); color: var(--rhtp-ink); }
+a { transition: color .18s ease, background-color .18s ease, border-color .18s ease; }
+::selection { background: #f5bc2255; color: #292929; }
+:focus-visible { outline: 3px solid #d99e08 !important; outline-offset: 2px; }
+.sidebar {
+    background: linear-gradient(180deg, #292929 0%, #202020 100%) !important;
+    border-left: 1px solid #ffffff12;
+    box-shadow: -8px 0 30px #1c19130d;
+}
+.sidebar-logo {
+    width: 176px; height: 88px; object-fit: contain; flex: 0 0 auto;
+    border-radius: 8px; background: transparent; padding: 0;
+}
+.sidebar-brand-title { color: #fff; letter-spacing: -.2px; }
+.sidebar-brand-subtitle { color: #d4c7a4 !important; }
+.sidebar-section-title, .sidebar-section { color: #c4b995 !important; letter-spacing: .1px; }
+.sidebar-link, .sidebar-sublink { border-radius: 10px; }
+.sidebar-link:hover, .sidebar-sublink:hover { background: #ffffff12 !important; color: #fff !important; }
+.sidebar-link.active, .sidebar-sublink.active, .sidebar-link-active {
+    color: #292929 !important; background: var(--rhtp-gold) !important; font-weight: 700;
+    box-shadow: 0 4px 14px #f5bc2226;
+}
+.sidebar-link.active .sidebar-nav-icon, .sidebar-link-active .sidebar-nav-icon { color: #292929 !important; }
+.sidebar-group[open] > summary { background: #ffffff12; color: #fff; }
+.sidebar-submenu { border-right-color: #f5bc2255 !important; }
+.sidebar-arrow { color: #d7c58f !important; }
+header { background: #fffdf8 !important; border-color: var(--rhtp-border) !important; }
+main { background: transparent; }
+footer { background: #fffdf8 !important; border-color: var(--rhtp-border) !important; }
+.bg-blue-600, .bg-blue-700, .bg-indigo-600 { background-color: var(--rhtp-gold) !important; color: #292929 !important; }
+.hover\:bg-blue-700:hover, .hover\:bg-indigo-700:hover { background-color: var(--rhtp-gold-strong) !important; }
+.text-blue-600, .text-blue-700, .text-indigo-600 { color: #9a6d00 !important; }
+.border-blue-500, .border-blue-600, .focus\:border-blue-500:focus { border-color: var(--rhtp-gold-strong) !important; }
+.ring-blue-500, .focus\:ring-blue-500:focus { --tw-ring-color: #f5bc2255 !important; }
+.form-input, input, select, textarea {
+    border-color: #e5e0d4;
+}
+.form-input:focus, input:focus, select:focus, textarea:focus {
+    border-color: var(--rhtp-gold-strong) !important;
+    box-shadow: 0 0 0 3px #f5bc2228 !important;
+}
+button, .btn-primary { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
+button:active { transform: translateY(1px); }
+.bg-white { --tw-bg-opacity: 1; }
+@media (max-width: 1023px) {
+    .sidebar { box-shadow: -12px 0 36px #0003; }
+    main { padding: 1rem !important; }
+}
+
+/* Jalali date picker */
+.jalali-date-input { direction:ltr; text-align:center; font-variant-numeric:tabular-nums; }
+.rhtp-jalali-picker { position:absolute; z-index:99999; width:272px; padding:10px; border:1px solid #e7dcc5; border-radius:14px; background:#fffdf8; box-shadow:0 12px 35px rgba(41,41,41,.18); direction:rtl; color:#292929; }
+.rhtp-jalali-picker[hidden] { display:none; }
+.rjp-head,.rjp-week,.rjp-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.rjp-head { grid-template-columns:40px 1fr 40px; align-items:center; text-align:center; margin-bottom:9px; }
+.rjp-head button,.rjp-days button { border:0; border-radius:8px; background:#fff4d6; min-height:32px; cursor:pointer; }
+.rjp-head button { font-size:20px; }
+.rjp-week { text-align:center; color:#8a7651; font-size:12px; margin-bottom:5px; }
+.rjp-days button:hover,.rjp-head button:hover { background:#f5bc22; }
+.rjp-empty { min-height:32px; }
