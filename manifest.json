@@ -1,0 +1,23 @@
+{
+  "package": "RHTP Legacy Migration Add-on",
+  "version": "2026-12-16",
+  "target": "RHTP Core Django source archive RHTP_Core_Frontend_Navigation_Jalali_Update_2026-12-15.zip",
+  "database": "Existing MySQL/MariaDB database; no second database required",
+  "command": "python manage.py migrate_legacy --apply",
+  "preflight_command": "python manage.py migrate_legacy",
+  "legacy_tables": 32,
+  "legacy_rows": 4100,
+  "contents": [
+    "organization/management/__init__.py",
+    "organization/management/commands/__init__.py",
+    "organization/management/commands/migrate_legacy.py",
+    "legacy_stage_prefixed.sql",
+    "README_FA.md"
+  ],
+  "safety": [
+    "No DROP, DELETE, TRUNCATE, or CREATE DATABASE statements are included.",
+    "Legacy source tables are prefixed with legacy_.",
+    "Operational migration is opt-in and preflight is read-only.",
+    "Legacy source rows remain in staging tables after successful migration."
+  ]
+}
